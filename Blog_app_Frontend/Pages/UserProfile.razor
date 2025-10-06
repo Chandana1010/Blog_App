@@ -1,0 +1,923 @@
+﻿@page "/profile"
+@page "/profile/{userId:guid}"
+@using Blog_app_Frontend.Models
+@using Blog_app_Frontend.Services
+@using MudBlazor
+@inject ProfileService ProfileService
+@inject UserFollowService UserFollowService
+@inject PostService PostService
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+
+<style>
+    :root {
+        --primary-color: #0095f6;
+        --accent-color: #ed4956;
+        --text-color: #262626;
+        --background-color: #fafafa;
+        --card-shadow: rgba(0, 0, 0, 0.1);
+        --border-color: #dbdbdb;
+        --button-hover: #dbdbdb;
+        --tab-active-color: #f5f5f5;
+    }
+
+    .profile-paper {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px var(--card-shadow);
+        background: white;
+        transition: box-shadow 0.3s ease;
+        max-width: 935px;
+        margin: 0 auto;
+        padding-top: 20px;
+    }
+
+    .profile-paper:hover {
+        box-shadow: 0 4px 12px var(--card-shadow);
+    }
+
+    .profile-banner {
+        background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+        height: 120px;
+        position: relative;
+    }
+
+    .profile-header {
+        display: flex;
+        flex-direction: row;
+        align-items: flex-start;
+        margin-top: -60px;
+        padding: 0 20px;
+        position: relative;
+        z-index: 1;
+        animation: slideIn 0.5s ease-out;
+    }
+
+    .profile-avatar-container {
+        border: 4px solid white;
+        border-radius: 50%;
+        overflow: hidden;
+        width: 120px;
+        height: 120px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: white;
+        margin-right: 30px;
+        transition: transform 0.3s ease;
+    }
+
+    .profile-avatar-container:hover {
+        transform: scale(1.05);
+    }
+
+    .profile-avatar {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+    }
+
+    .profile-avatar-fallback {
+        font-size: 50px;
+        color: var(--text-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+    }
+
+    .profile-details {
+        flex: 1;
+        padding-top: 10px;
+    }
+
+    .profile-username {
+        font-weight: 300;
+        font-size: 24px;
+        color: var(--text-color);
+    }
+
+    .profile-fullname {
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--text-color);
+    }
+
+    .profile-role {
+        font-size: 12px;
+        color: #8e8e8e;
+    }
+
+    .profile-bio {
+        font-size: 12px;
+        color: var(--text-color);
+        line-height: 1.4;
+        margin: 6px 0;
+    }
+
+    .profile-website {
+        font-size: 12px;
+        color: #00376b;
+        text-decoration: none;
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    .social-icons {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .stats-row {
+        display: flex;
+        justify-content: flex-start;
+        gap: 40px;
+        margin: 12px 0;
+        padding: 0 10px;
+        border-top: none;
+        border-bottom: none;
+    }
+
+    .stat-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: pointer;
+        transition: color 0.3s ease;
+        min-width: 80px;
+    }
+
+    .stat-item:hover {
+        color: var(--primary-color);
+    }
+
+    .stat-number {
+        font-weight: 600;
+        font-size: 16px;
+        margin-bottom: 4px;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: var(--text-color);
+    }
+
+    .follow-button {
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 8px 16px;
+        transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        border: 1px solid var(--border-color);
+        background: white;
+        color: var(--text-color);
+    }
+
+    .follow-button:hover {
+        transform: scale(1.02);
+        background: var(--button-hover);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .save-post-button {
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        background: white;
+        border: 1px solid var(--border-color);
+        transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .save-post-button:hover {
+        background: var(--button-hover);
+        transform: scale(1.05);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .post-card {
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px var(--card-shadow);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        margin: 12px;
+        visibility: visible;
+        min-height: 200px;
+    }
+
+    .post-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 4px 12px var(--card-shadow);
+    }
+
+    .post-media {
+        height: 150px;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+        width: 100%;
+    }
+
+    .post-card:hover .post-media {
+        transform: scale(1.05);
+    }
+
+    .post-content {
+        padding: 12px;
+    }
+
+    .posts-container {
+        min-height: 200px;
+        visibility: visible;
+        padding: 16px 0;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .mud-tabs {
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        background: white;
+        max-width: 935px;
+        margin: 0 auto 16px;
+        height: 48px;
+        box-sizing: border-box;
+        overflow: visible;
+    }
+
+    .mud-tabs-tabbar-wrapper {
+        display: flex;
+        justify-content: center;
+        gap: 48px;
+        padding: 0 16px;
+    }
+
+    .mud-tab {
+        min-width: 60px !important;
+        padding: 8px 16px;
+        color: var(--text-color);
+        font-size: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: color 0.3s ease, background 0.3s ease;
+    }
+
+    .mud-tab:hover {
+        color: var(--primary-color);
+        background: var(--button-hover);
+    }
+
+    .mud-tab.mud-tab-active {
+        color: var(--primary-color);
+        font-weight: 700;
+    }
+
+    .mud-tab-slider {
+        background: var(--primary-color);
+        height: 3px;
+    }
+
+    @@keyframes slideIn {
+        from { transform: translateY(20px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+
+    .fade-in {
+        animation: fadeIn 0.5s ease-in;
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @@media (max-width: 735px) {
+        .profile-paper {
+            max-width: 100%;
+            padding-top: 0;
+        }
+
+        .profile-header {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-top: -50px;
+        }
+
+        .profile-avatar-container {
+            margin-right: 0;
+            margin-bottom: 15px;
+            width: 100px;
+            height: 100px;
+        }
+
+        .stats-row {
+            justify-content: center;
+            gap: 20px;
+            padding: 0 5px;
+        }
+
+        .stat-item {
+            min-width: 60px;
+        }
+
+        .profile-details {
+            width: 100%;
+            padding-top: 8px;
+        }
+
+        .follow-button {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .save-post-button {
+            width: 32px;
+            height: 32px;
+        }
+
+        .post-card {
+            margin: 8px;
+            min-height: 180px;
+        }
+
+        .post-media {
+            height: 120px;
+        }
+
+        .posts-container {
+            min-height: 180px;
+            padding: 12px 0;
+        }
+
+        .mud-tabs {
+            height: 44px;
+            max-width: 100%;
+            margin: 0 8px 12px;
+        }
+
+        .mud-tabs-tabbar-wrapper {
+            gap: 32px;
+            padding: 0 12px;
+        }
+
+        .mud-tab {
+            min-width: 50px !important;
+            padding: 6px 12px;
+            font-size: 18px;
+        }
+    }
+</style>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-1 mb-4 fade-in">
+    <MudPaper Class="profile-paper" Elevation="0">
+        <div class="profile-banner"></div>
+        <div class="profile-info">
+            @if (isLoading)
+            {
+                <MudProgressCircular Indeterminate="true" Color="Color.Primary" Class="my-4" Style="margin: auto;" />
+            }
+            else if (profile == null && !userId.HasValue)
+            {
+                <MudStack Class="mt-4" AlignItems="AlignItems.Center" Style="width: 100%; padding: 20px;">
+                    <MudText Typo="Typo.h6" Align="Align.Center">Create Your Profile</MudText>
+                    <MudForm Style="width: 100%;">
+                        <MudTextField @bind-Value="createDto.FullName" Label="Full Name" Required="true" Variant="Variant.Outlined" Class="my-2" />
+                        <MudTextField @bind-Value="createDto.Username" Label="Username" Required="true" Variant="Variant.Outlined" Class="my-2" />
+                        <MudTextField @bind-Value="createDto.Role" Label="Role" Variant="Variant.Outlined" Class="my-2" />
+                        <MudTextField @bind-Value="createDto.Bio" Label="Bio" Lines="3" Variant="Variant.Outlined" Class="my-2" />
+                        <MudTextField @bind-Value="createDto.Website" Label="Website" Variant="Variant.Outlined" Class="my-2" />
+                        <InputFile OnChange="UploadAvatarFileAsync" Class="my-2" />
+                        <MudTextField @bind-Value="createDto.AvatarUrl" Label="Avatar URL" Variant="Variant.Outlined" Class="my-2" />
+                        <MudTextField @bind-Value="createDto.Twitter" Label="Twitter Handle" Variant="Variant.Outlined" Class="my-2" />
+                        <MudTextField @bind-Value="createDto.LinkedIn" Label="LinkedIn Profile" Variant="Variant.Outlined" Class="my-2" />
+                        <MudTextField @bind-Value="createDto.Instagram" Label="Instagram Handle" Variant="Variant.Outlined" Class="my-2" />
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CreateProfileAsync" Class="mt-2" FullWidth="true">Create Profile</MudButton>
+                    </MudForm>
+                </MudStack>
+            }
+            else if (profile == null)
+            {
+                <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Style="margin: 20px;">No profile found.</MudAlert>
+            }
+            else
+            {
+                <div class="profile-header">
+                    <div class="profile-avatar-container">
+                        @if (string.IsNullOrWhiteSpace(profile.AvatarUrl))
+                        {
+                            <MudIcon Icon="@Icons.Material.Filled.Person" Class="profile-avatar-fallback" />
+                        }
+                        else
+                        {
+                            <img src="@GetSafeAvatarUrl(profile.AvatarUrl)" alt="@profile.FullName's Avatar" class="profile-avatar" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                            <MudIcon Icon="@Icons.Material.Filled.Person" Class="profile-avatar-fallback" Style="display: none;" />
+                        }
+                    </div>
+                    <div class="profile-details">
+                        <MudStack Spacing="2">
+                            <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Style="width: 100%;">
+                                <MudText Class="profile-username">@profile.Username</MudText>
+                                @if (!isOwnProfile)
+                                {
+                                    <MudButton Class="follow-button" Variant="Variant.Filled" Color="@followButtonColor" OnClick="ToggleFollow" Size="Size.Medium">
+                                        @followButtonText
+                                    </MudButton>
+                                }
+                                else
+                                {
+                                    <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                                        <MudButton Class="follow-button" Variant="Variant.Filled" Color="Color.Default" OnClick="@ToggleEdit" Size="Size.Medium">Edit Profile</MudButton>
+                                        <MudIconButton Class="save-post-button" Icon="@Icons.Material.Filled.Bookmark" Color="Color.Primary" OnClick="@(() => Navigation.NavigateTo("/saved-posts"))" ToolTip="View Saved Posts" Size="Size.Medium" />
+                                    </MudStack>
+                                }
+                            </MudStack>
+                            <div class="stats-row">
+                                <div class="stat-item">
+                                    <span class="stat-number">@postsCount</span>
+                                    <span class="stat-label">posts</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-number">@followersCount</span>
+                                    <span class="stat-label">followers</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-number">@followingCount</span>
+                                    <span class="stat-label">following</span>
+                                </div>
+                            </div>
+                            <MudText Class="profile-fullname">@profile.FullName</MudText>
+                            <MudText Class="profile-role">@profile.Role</MudText>
+                            @if (isEditing)
+                            {
+                                <MudStack Style="width: 100%;">
+                                    <MudTextField @bind-Value="updateDto.FullName" Label="Full Name" Required="true" Variant="Variant.Outlined" Class="my-2" />
+                                    <MudTextField @bind-Value="updateDto.Username" Label="Username" Required="true" Variant="Variant.Outlined" Class="my-2" />
+                                    <MudTextField @bind-Value="updateDto.Role" Label="Role" Required="true" Variant="Variant.Outlined" Class="my-2" />
+                                    <MudTextField @bind-Value="updateDto.Bio" Label="Bio" Lines="3" Variant="Variant.Outlined" Class="my-2" />
+                                    <MudTextField @bind-Value="updateDto.Website" Label="Website" Variant="Variant.Outlined" Class="my-2" />
+                                    <InputFile OnChange="UploadAvatarFileAsync" Class="my-2" />
+                                    <MudTextField @bind-Value="updateDto.AvatarUrl" Label="Avatar URL" Variant="Variant.Outlined" Class="my-2" />
+                                    <MudTextField @bind-Value="updateDto.Twitter" Label="Twitter Handle" Variant="Variant.Outlined" Class="my-2" />
+                                    <MudTextField @bind-Value="updateDto.LinkedIn" Label="LinkedIn Profile" Variant="Variant.Outlined" Class="my-2" />
+                                    <MudTextField @bind-Value="updateDto.Instagram" Label="Instagram Handle" Variant="Variant.Outlined" Class="my-2" />
+                                    <MudStack Row="true" Spacing="2" Class="mt-2">
+                                        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="UpdateProfileAsync" FullWidth="true">Save</MudButton>
+                                        <MudButton Variant="Variant.Filled" Color="Color.Error" OnClick="DeleteProfileAsync" FullWidth="true">Delete</MudButton>
+                                    </MudStack>
+                                </MudStack>
+                            }
+                            else
+                            {
+                                <MudText Class="profile-bio">@profile.Bio</MudText>
+                                @if (!string.IsNullOrWhiteSpace(profile.Website))
+                                {
+                                    <MudLink Href="@profile.Website" Target="_blank" Class="profile-website">@profile.Website</MudLink>
+                                }
+                                <MudStack Row="true" Class="social-icons">
+                                    @if (!string.IsNullOrWhiteSpace(profile.Twitter))
+                                    {
+                                        <MudIconButton Icon="@Icons.Custom.Brands.Twitter" Color="Color.Info" Href="@($"https://twitter.com/{profile.Twitter.TrimStart('@')}")" Target="_blank" Size="Size.Medium" />
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(profile.LinkedIn))
+                                    {
+                                        <MudIconButton Icon="@Icons.Custom.Brands.LinkedIn" Color="Color.Primary" Href="@profile.LinkedIn" Target="_blank" Size="Size.Medium" />
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(profile.Instagram))
+                                    {
+                                        <MudIconButton Icon="@Icons.Custom.Brands.Instagram" Color="Color.Secondary" Href="@($"https://instagram.com/{profile.Instagram.TrimStart('@')}")" Target="_blank" Size="Size.Medium" />
+                                    }
+                                </MudStack>
+                            }
+                        </MudStack>
+                    </div>
+                </div>
+            }
+        </div>
+    </MudPaper>
+</MudContainer>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-4">
+    <MudTabs Elevation="0" Rounded="true" Centered="true" @bind-ActivePanelIndex="activeTabIndex">
+        <MudTabPanel Icon="@Icons.Material.Filled.Apps" ToolTip="Posts" @key="1">
+            <div class="posts-container">
+                @if (publishedPosts == null)
+                {
+                    <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+                }
+                else if (!publishedPosts.Any())
+                {
+                    <MudText Align="Align.Center">No published posts available.</MudText>
+                }
+                else
+                {
+                    <MudGrid Spacing="4">
+                        @foreach (var post in publishedPosts)
+                        {
+                            <MudItem xs="12" sm="6" md="4">
+                                <MudCard Class="post-card">
+                                    @if (!string.IsNullOrEmpty(post.FeaturedImageUrl))
+                                    {
+                                        <MudCardMedia Image="@post.FeaturedImageUrl" Class="post-media" />
+                                    }
+                                    else
+                                    {
+                                        <MudCardMedia Image="https://via.placeholder.com/300" Class="post-media" />
+                                    }
+                                    <MudCardContent Class="post-content">
+                                        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                                            <MudText Typo="Typo.body2">
+                                                <b>By:</b>
+                                                @if (post.AuthorId.HasValue)
+                                                {
+                                                    <MudButton Variant="Variant.Text" Color="Color.Primary" OnClick="@(() => NavigateToAuthorProfile(post.AuthorId))">
+                                                        @post.AuthorFullName
+                                                    </MudButton>
+                                                }
+                                                else
+                                                {
+                                                    <span>Unknown</span>
+                                                }
+                                            </MudText>
+                                            @if (!userId.HasValue)
+                                            {
+                                                <MudMenu Icon="@Icons.Material.Filled.MoreVert" Color="Color.Default">
+                                                    <MudMenuItem OnClick="@(() => EditPost(post.Id))">Edit</MudMenuItem>
+                                                    <MudMenuItem OnClick="@(() => DeletePost(post))">Delete</MudMenuItem>
+                                                </MudMenu>
+                                            }
+                                        </MudStack>
+                                        <MudText Typo="Typo.h6">@post.Title</MudText>
+                                        <MudText Typo="Typo.body2">@post.MetaDescription</MudText>
+                                    </MudCardContent>
+                                    <MudCardActions>
+                                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="@($"/posts/{post.Id}")" Style="flex: 1;">Read more</MudButton>
+                                        <MudIconButton Icon="@Icons.Material.Filled.Insights" Color="Color.Info" OnClick="@(() => NavigateToPostInsights(post.Id))" ToolTip="View Post Insights" Style="margin-left: 8px;" />
+                                    </MudCardActions>
+                                </MudCard>
+                            </MudItem>
+                        }
+                    </MudGrid>
+                }
+            </div>
+        </MudTabPanel>
+
+        @if (!userId.HasValue)
+        {
+            <MudTabPanel Icon="@Icons.Material.Filled.Drafts" ToolTip="Drafts" @key="2">
+                <div class="posts-container">
+                    @if (draftPosts == null)
+                    {
+                        <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+                    }
+                    else if (!draftPosts.Any())
+                    {
+                        <MudText Align="Align.Center">No draft posts available.</MudText>
+                    }
+                    else
+                    {
+                        <MudGrid Spacing="4">
+                            @foreach (var post in draftPosts)
+                            {
+                                <MudItem xs="12" sm="6" md="4">
+                                    <MudCard Class="post-card">
+                                        @if (!string.IsNullOrEmpty(post.FeaturedImageUrl))
+                                        {
+                                            <MudCardMedia Image="@post.FeaturedImageUrl" Class="post-media" />
+                                        }
+                                        else
+                                        {
+                                            <MudCardMedia Image="https://via.placeholder.com/300" Class="post-media" />
+                                        }
+                                        <MudCardContent Class="post-content">
+                                            <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                                                <MudText Typo="Typo.body2"><b>By:</b> @post.AuthorFullName</MudText>
+                                                <MudMenu Icon="@Icons.Material.Filled.MoreVert" Color="Color.Default">
+                                                    <MudMenuItem OnClick="@(() => EditPost(post.Id))">Edit</MudMenuItem>
+                                                    <MudMenuItem OnClick="@(() => DeletePost(post))">Delete</MudMenuItem>
+                                                </MudMenu>
+                                            </MudStack>
+                                            <MudText Typo="Typo.h6">@post.Title</MudText>
+                                            <MudText Typo="Typo.body2">@post.MetaDescription</MudText>
+                                        </MudCardContent>
+                                        <MudCardActions>
+                                            <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="@($"/posts/{post.Id}")" Style="flex: 1;">Read more</MudButton>
+                                            <MudButton Variant="Variant.Outlined" Color="Color.Secondary" OnClick="@(() => ContinueEditing(post.Id))" Style="margin-left: 8px;">Continue Editing</MudButton>
+                                        </MudCardActions>
+                                    </MudCard>
+                                </MudItem>
+                            }
+                        </MudGrid>
+                    }
+                </div>
+            </MudTabPanel>
+
+            <MudTabPanel Icon="@Icons.Material.Filled.Schedule" ToolTip="Scheduled" @key="3">
+                <div class="posts-container">
+                    @if (scheduledPosts == null)
+                    {
+                        <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+                    }
+                    else if (!scheduledPosts.Any())
+                    {
+                        <MudText Align="Align.Center">No scheduled posts available.</MudText>
+                    }
+                    else
+                    {
+                        <MudGrid Spacing="4">
+                            @foreach (var post in scheduledPosts)
+                            {
+                                <MudItem xs="12" sm="6" md="4">
+                                    <MudCard Class="post-card">
+                                        @if (!string.IsNullOrEmpty(post.FeaturedImageUrl))
+                                        {
+                                            <MudCardMedia Image="@post.FeaturedImageUrl" Class="post-media" />
+                                        }
+                                        else
+                                        {
+                                            <MudCardMedia Image="https://via.placeholder.com/300" Class="post-media" />
+                                        }
+                                        <MudCardContent Class="post-content">
+                                            <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                                                <MudText Typo="Typo.body2"><b>By:</b> @post.AuthorFullName</MudText>
+                                                <MudMenu Icon="@Icons.Material.Filled.MoreVert" Color="Color.Default">
+                                                    <MudMenuItem OnClick="@(() => EditPost(post.Id))">Edit</MudMenuItem>
+                                                    <MudMenuItem OnClick="@(() => DeletePost(post))">Delete</MudMenuItem>
+                                                </MudMenu>
+                                            </MudStack>
+                                            <MudText Typo="Typo.h6">@post.Title</MudText>
+                                            <MudText Typo="Typo.body2">@post.MetaDescription</MudText>
+                                            <MudText Typo="Typo.caption" Color="Color.Secondary">Scheduled for: @post.ScheduledFor?.ToString("f")</MudText>
+                                        </MudCardContent>
+                                        <MudCardActions>
+                                            <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="@($"/posts/{post.Id}")" Style="flex: 1;">Read more</MudButton>
+                                            <MudButton Variant="Variant.Outlined" Color="Color.Success" OnClick="@(() => PublishNow(post))" Style="margin-left: 8px;">Post Now</MudButton>
+                                        </MudCardActions>
+                                    </MudCard>
+                                </MudItem>
+                            }
+                        </MudGrid>
+                    }
+                </div>
+            </MudTabPanel>
+        }
+    </MudTabs>
+</MudContainer>
+
+@code {
+    [Parameter] public Guid? userId { get; set; }
+
+    private Profile profile;
+    private ProfileUpdateDto updateDto = new ProfileUpdateDto();
+    private ProfileCreateDto createDto = new ProfileCreateDto();
+    private bool isLoading = true;
+    private bool isEditing = false;
+    private string errorMessage = string.Empty;
+    private int followersCount = 0;
+    private int followingCount = 0;
+    private int postsCount = 0;
+    private bool isFollowing = false;
+    private Color followButtonColor => isFollowing ? Color.Default : Color.Primary;
+    private string followButtonText => isFollowing ? "Following" : "Follow";
+    private bool isOwnProfile => userId == null;
+    private int activeTabIndex = 0;
+
+    private List<PostDto> publishedPosts = new List<PostDto>();
+    private List<PostDto> draftPosts = new List<PostDto>();
+    private List<PostDto> scheduledPosts = new List<PostDto>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        isLoading = true;
+        try
+        {
+            if (userId.HasValue)
+            {
+                var response = await PostService.GetProfileWithPostsAsync(userId.Value);
+                profile = response?.Profile;
+                publishedPosts = response?.Posts?.Where(p => p.IsPublished).ToList() ?? new List<PostDto>();
+                Console.WriteLine($"Other user profile: Published posts count = {publishedPosts.Count}");
+            }
+            else
+            {
+                var response = await PostService.GetMyProfileWithPostsAsync();
+                profile = response?.Profile;
+                publishedPosts = response?.Posts.ContainsKey("published") == true ? response.Posts["published"] : new List<PostDto>();
+                draftPosts = response?.Posts.ContainsKey("draft") == true ? response.Posts["draft"] : new List<PostDto>();
+                scheduledPosts = response?.Posts.ContainsKey("scheduled") == true ? response.Posts["scheduled"] : new List<PostDto>();
+                Console.WriteLine($"Own profile: Published posts = {publishedPosts.Count}, Drafts = {draftPosts.Count}, Scheduled = {scheduledPosts.Count}");
+            }
+
+            postsCount = publishedPosts.Count;
+
+            if (profile != null)
+            {
+                updateDto = new ProfileUpdateDto
+                {
+                    FullName = profile.FullName,
+                    Username = profile.Username,
+                    Role = profile.Role,
+                    Bio = profile.Bio,
+                    Website = profile.Website,
+                    Twitter = profile.Twitter,
+                    LinkedIn = profile.LinkedIn,
+                    Instagram = profile.Instagram,
+                    AvatarUrl = profile.AvatarUrl
+                };
+                followersCount = await UserFollowService.GetFollowersCountAsync(profile.Id);
+                followingCount = await UserFollowService.GetFollowingCountAsync(profile.Id);
+                isFollowing = userId.HasValue ? await UserFollowService.IsFollowingAsync(profile.Id) : false;
+                Console.WriteLine($"Profile loaded: {profile.FullName}, AvatarUrl: {profile.AvatarUrl}");
+            }
+            else
+            {
+                Console.WriteLine("No profile loaded.");
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error loading profile or posts: {ex.Message}";
+            await JS.InvokeVoidAsync("alert", errorMessage);
+            Console.WriteLine($"Error: {errorMessage}");
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task ToggleFollow()
+    {
+        try
+        {
+            if (isFollowing)
+            {
+                await UserFollowService.UnfollowUserAsync(profile.Id);
+                isFollowing = false;
+                followersCount--;
+            }
+            else
+            {
+                await UserFollowService.FollowUserAsync(profile.Id);
+                isFollowing = true;
+                followersCount++;
+            }
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await JS.InvokeVoidAsync("alert", $"Error updating follow status: {ex.Message}");
+        }
+    }
+
+    private void ToggleEdit() => isEditing = !isEditing;
+
+    private async Task UpdateProfileAsync()
+    {
+        try
+        {
+            profile = await ProfileService.UpdateMyProfileAsync(updateDto);
+            isEditing = false;
+            await JS.InvokeVoidAsync("alert", "Profile updated successfully!");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Failed to update profile: {ex.Message}";
+        }
+    }
+
+    private async Task CreateProfileAsync()
+    {
+        try
+        {
+            profile = await ProfileService.CreateMyProfileAsync(createDto);
+            await JS.InvokeVoidAsync("alert", "Profile created successfully!");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Failed to create profile: {ex.Message}";
+        }
+    }
+
+    private async Task DeleteProfileAsync()
+    {
+        try
+        {
+            bool confirm = await JS.InvokeAsync<bool>("confirm", "Are you sure you want to delete your profile?");
+            if (!confirm) return;
+            await ProfileService.DeleteMyProfileAsync();
+            profile = null;
+            updateDto = new ProfileUpdateDto();
+            createDto = new ProfileCreateDto();
+            publishedPosts.Clear();
+            draftPosts.Clear();
+            scheduledPosts.Clear();
+            await JS.InvokeVoidAsync("alert", "Profile deleted successfully!");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Failed to delete profile: {ex.Message}";
+        }
+    }
+
+    private async Task UploadAvatarFileAsync(InputFileChangeEventArgs e)
+    {
+        try
+        {
+            var file = e.File;
+            if (file == null) return;
+            var uploadedUrl = await ProfileService.UploadAvatarAsync(file);
+            uploadedUrl = uploadedUrl.Replace(" ", "%20");
+            if (isEditing)
+            {
+                updateDto.AvatarUrl = uploadedUrl;
+                profile.AvatarUrl = uploadedUrl;
+            }
+            else
+            {
+                createDto.AvatarUrl = uploadedUrl;
+            }
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Failed to upload avatar: {ex.Message}";
+        }
+    }
+
+    private string GetSafeAvatarUrl(string url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            Console.WriteLine("No avatar URL found, using fallback icon.");
+            return string.Empty;
+        }
+        return url.Replace(" ", "%20");
+    }
+
+    private void NavigateToAuthorProfile(Guid? authorId)
+    {
+        if (authorId.HasValue)
+        {
+            Navigation.NavigateTo($"/profile/{authorId.Value}");
+        }
+    }
+
+    private void EditPost(Guid postId)
+    {
+        Navigation.NavigateTo($"/posts/edit/{postId}");
+    }
+
+    private void NavigateToPostInsights(Guid postId)
+    {
+        Navigation.NavigateTo($"/posts/{postId}/insights");
+    }
+
+    private async Task DeletePost(PostDto post)
+    {
+        bool confirm = await JS.InvokeAsync<bool>("confirm", $"Are you sure you want to delete '{post.Title}'?");
+        if (!confirm) return;
+        if (await PostService.DeletePostAsync(post.Id))
+        {
+            publishedPosts.Remove(post);
+            draftPosts.Remove(post);
+            scheduledPosts.Remove(post);
+            postsCount = publishedPosts.Count;
+            StateHasChanged();
+        }
+    }
+
+    private void ContinueEditing(Guid postId)
+    {
+        Navigation.NavigateTo($"/posts/edit/{postId}");
+    }
+
+    private async Task PublishNow(PostDto post)
+    {
+        bool confirm = await JS.InvokeAsync<bool>("confirm", $"Publish '{post.Title}' now?");
+        if (!confirm) return;
+        try
+        {
+            var dto = new CreatePostDto
+            {
+                Title = post.Title,
+                ContentMarkdown = post.ContentMarkdown,
+                Status = "published"
+            };
+            await PostService.CreateOrUpdatePostAsync(dto, true, post.Id);
+            scheduledPosts.Remove(post);
+            publishedPosts.Add(post);
+            postsCount = publishedPosts.Count;
+            await JS.InvokeVoidAsync("alert", "Post published successfully!");
+        }
+        catch (Exception ex)
+        {
+            await JS.InvokeVoidAsync("alert", $"Failed to publish post: {ex.Message}");
+        }
+    }
+}

@@ -1,0 +1,552 @@
+﻿@page "/create-post"
+@page "/posts/edit/{postId:guid}"
+@using Blog_app_Frontend.Models
+@inject Blog_app_Frontend.Services.PostService PostService
+@inject Blog_app_Frontend.Services.CategoryService CategoryService
+@inject Blog_app_Frontend.Services.TagService TagService
+@inject MudBlazor.ISnackbar Snackbar
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+@using MudBlazor
+
+<style>
+    .post-container {
+        min-height: 100vh;
+        background: linear-gradient(to bottom, #f4f7fc, #e6f0ff);
+        padding: 3rem 2.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 2.5rem;
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .header {
+        background: white;
+        padding: 1.8rem 2.2rem;
+        border-radius: 16px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        border-left: 5px solid #3b82f6;
+        transition: box-shadow 0.3s ease, transform 0.3s ease;
+        animation: slideIn 0.5s ease-out;
+    }
+
+        .header:hover {
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+            transform: translateY(-4px);
+        }
+
+    @@keyframes slideIn {
+        from {
+            transform: translateX(-20px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    .header-text {
+        font-weight: 800;
+        letter-spacing: 0.8px;
+        color: #1e3a8a;
+        text-transform: uppercase;
+    }
+
+    .create-card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 2.5rem;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+        border: 1px solid #e0e7ff;
+        animation: cardFadeIn 0.7s ease-out;
+    }
+
+        .create-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
+        }
+
+    @@keyframes cardFadeIn {
+        from {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .input-field {
+        border-radius: 10px;
+        background: #f9fafb;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+        animation: inputSlideIn 0.5s ease-out;
+    }
+
+        .input-field:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+            transform: translateY(-2px);
+        }
+
+    @@keyframes inputSlideIn {
+        from {
+            transform: translateY(10px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .draft-button {
+        border-radius: 28px;
+        padding: 12px 32px;
+        font-weight: 600;
+        border: 2px solid #3b82f6;
+        color: #3b82f6;
+        position: relative;
+        transition: all 0.3s ease;
+        overflow: hidden;
+    }
+
+        .draft-button:hover {
+            background: #e6f0ff;
+            transform: translateY(-2px);
+        }
+
+        .draft-button::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(59, 130, 246, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.4s ease, height 0.4s ease;
+        }
+
+        .draft-button:hover::after {
+            width: 200%;
+            height: 200%;
+        }
+
+    .create-button {
+        border-radius: 28px;
+        padding: 12px 32px;
+        font-weight: 600;
+        background: linear-gradient(90deg, #3b82f6, #2563eb);
+        color: white;
+        position: relative;
+        transition: all 0.3s ease;
+        overflow: hidden;
+    }
+
+        .create-button:hover {
+            background: linear-gradient(90deg, #2563eb, #1d4ed8);
+            transform: translateY(-2px);
+        }
+
+        .create-button::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.4s ease, height 0.4s ease;
+        }
+
+        .create-button:hover::after {
+            width: 200%;
+            height: 200%;
+        }
+
+    .image-upload {
+        background: #f9fafb;
+        border: 3px dashed #bfdbfe;
+        border-radius: 16px;
+        padding: 2.5rem;
+        text-align: center;
+        transition: border-color 0.3s ease, background 0.3s ease, transform 0.3s ease;
+        cursor: pointer;
+        animation: fadeIn 0.8s ease-out;
+    }
+
+        .image-upload:hover {
+            border-color: #3b82f6;
+            background: #e6f0ff;
+            transform: scale(1.02);
+        }
+
+    .preview-image {
+        max-width: 100%;
+        border-radius: 12px;
+        margin-top: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+        animation: imageFadeIn 0.6s ease-out;
+    }
+
+        .preview-image:hover {
+            transform: scale(1.02);
+        }
+
+    @@keyframes imageFadeIn {
+        from {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .section-title {
+        font-weight: 700;
+        color: #1e3a8a;
+        margin-bottom: 1rem;
+        animation: slideIn 0.5s ease-out;
+    }
+</style>
+
+<MudContainer MaxWidth="MaxWidth.Medium" Class="post-container">
+    <!-- Header -->
+    <MudPaper Class="header">
+        <MudText Typo="Typo.h4" Class="header-text">@((postId.HasValue ? "Edit Your Post" : "Create New Post"))</MudText>
+    </MudPaper>
+
+    <!-- Create/Edit Form -->
+    <MudCard Elevation="0" Class="create-card">
+        <MudStack Spacing="6">
+            <MudText Typo="Typo.h6" Class="section-title">Post Details</MudText>
+            <!-- Title -->
+            <MudTextField @bind-Value="post.Title"
+                          Label="Post Title"
+                          Variant="Variant.Outlined"
+                          Class="input-field"
+                          Required="true"
+                          Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.TextFields"
+                          AdornmentColor="Color.Primary"
+                          Placeholder="Enter a captivating title" />
+
+            <!-- Content -->
+            <MudTextField @bind-Value="post.ContentMarkdown"
+                          Label="Post Content (Markdown)"
+                          Variant="Variant.Outlined"
+                          Class="input-field"
+                          Lines="12"
+                          Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.EditNote"
+                          AdornmentColor="Color.Primary"
+                          Placeholder="Compose your post in Markdown format" />
+
+            <MudDivider />
+
+            <MudText Typo="Typo.h6" Class="section-title">Categorization</MudText>
+            <!-- Category -->
+            <MudSelect T="string"
+                       Label="Select Category"
+                       Variant="Variant.Outlined"
+                       Class="input-field"
+                       @bind-Value="selectedCategoryIdAsString"
+                       Adornment="Adornment.Start"
+                       AdornmentIcon="@Icons.Material.Filled.Category"
+                       AdornmentColor="Color.Primary">
+                <MudSelectItem Value="@("")">No Category</MudSelectItem>
+                @if (categories != null)
+                {
+                    @foreach (var cat in categories)
+                    {
+                        <MudSelectItem Value="@cat.Id.ToString()">@cat.Name</MudSelectItem>
+                    }
+                }
+            </MudSelect>
+
+            <!-- Tags -->
+            <MudSelect T="string"
+                       Label="Select Tags"
+                       Variant="Variant.Outlined"
+                       Class="input-field"
+                       MultiSelection="true"
+                       SelectedValues="selectedTagIdsAsString"
+                       SelectedValuesChanged="@((IEnumerable<string> newValues) => OnSelectedTagsChanged(newValues))"
+                       Adornment="Adornment.Start"
+                       AdornmentIcon="@Icons.Material.Filled.LocalOffer"
+                       AdornmentColor="Color.Primary">
+                @if (tags != null)
+                {
+                    @foreach (var tag in tags)
+                    {
+                        <MudSelectItem Value="@tag.Id.ToString()">@tag.Name</MudSelectItem>
+                    }
+                }
+            </MudSelect>
+
+            <!-- Hashtags -->
+            <MudTextField @bind-Value="hashtagsText"
+                          Label="Hashtags (comma separated)"
+                          Variant="Variant.Outlined"
+                          Class="input-field"
+                          Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Tag"
+                          AdornmentColor="Color.Primary"
+                          Placeholder="e.g., #blogging, #technews" />
+
+            <MudDivider />
+
+            <MudText Typo="Typo.h6" Class="section-title">Additional Info</MudText>
+            <!-- Location -->
+            <MudTextField @bind-Value="post.LocationTag"
+                          Label="Location Tag (optional)"
+                          Variant="Variant.Outlined"
+                          Class="input-field"
+                          Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.LocationOn"
+                          AdornmentColor="Color.Primary"
+                          Placeholder="Add a location if relevant" />
+
+            <!-- Mentioned Users -->
+            <MudTextField @bind-Value="mentionedUsersText"
+                          Label="Mentioned Users (comma separated GUIDs)"
+                          Variant="Variant.Outlined"
+                          Class="input-field"
+                          Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.People"
+                          AdornmentColor="Color.Primary"
+                          Placeholder="e.g., 123e4567-e89b-12d3-a456-426614174000" />
+
+            <MudDivider />
+
+            <MudText Typo="Typo.h6" Class="section-title">Media & Schedule</MudText>
+            <!-- Image Upload -->
+            <label for="fileInput" class="image-upload d-flex flex-column align-center">
+                <MudIcon Icon="@Icons.Material.Filled.CloudUpload" Size="Size.Large" Color="Color.Primary" />
+                <MudText Typo="Typo.body1" Class="mt-2">Upload Featured Image</MudText>
+                <MudText Typo="Typo.caption" Color="Color.Secondary">Click to select or drop image here</MudText>
+            </label>
+            <InputFile id="fileInput" OnChange="OnImageSelected" hidden />
+            @if (!string.IsNullOrEmpty(featuredImagePreviewUrl))
+            {
+                <img src="@featuredImagePreviewUrl" alt="Image Preview" class="preview-image" />
+            }
+
+            <!-- Scheduled date -->
+            <MudDatePicker @bind-Date="post.ScheduledFor"
+                           Label="Schedule Post (optional)"
+                           Variant="Variant.Outlined"
+                           Class="input-field"
+                           Adornment="Adornment.Start"
+                           AdornmentIcon="@Icons.Material.Filled.Event"
+                           AdornmentColor="Color.Primary"
+                           Placeholder="Select date to schedule" />
+
+            <!-- Buttons -->
+            <MudStack Row="true" Spacing="4" Justify="Justify.FlexEnd" Class="mt-4">
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Primary"
+                           Class="draft-button"
+                           OnClick="SaveAsDraft">
+                    @((postId.HasValue ? "Update as Draft" : "Save as Draft"))
+                </MudButton>
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           Class="create-button"
+                           OnClick="CreateOrPublishPost">
+                    @((postId.HasValue ? "Update Post" : "Create Post"))
+                </MudButton>
+            </MudStack>
+        </MudStack>
+    </MudCard>
+</MudContainer>
+
+@code {
+    [Parameter] public Guid? postId { get; set; }
+
+    private Post post = new Post();
+    private HashSet<string> selectedTagIdsAsString = new HashSet<string>();
+    private List<CategoryDto> categories = new List<CategoryDto>();
+    private List<TagDto> tags = new List<TagDto>();
+    private string hashtagsText = string.Empty;
+    private string mentionedUsersText = string.Empty;
+
+    private string featuredImagePreviewUrl;
+    private IBrowserFile selectedImageFile;
+
+    private string selectedCategoryIdAsString
+    {
+        get => post.CategoryId?.ToString() ?? "";
+        set => post.CategoryId = string.IsNullOrEmpty(value) ? null : Guid.Parse(value);
+    }
+
+    private const string StatusDraft = "draft";
+    private const string StatusPublished = "published";
+    private const string StatusScheduled = "scheduled";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            categories = await CategoryService.GetCategoriesAsync() ?? new List<CategoryDto>();
+            tags = await TagService.GetTagsAsync() ?? new List<TagDto>();
+
+            if (postId.HasValue)
+            {
+                var existingPost = await PostService.GetPostByIdAsync(postId.Value);
+                if (existingPost != null)
+                {
+                    post = new Post
+                    {
+                        Id = existingPost.Id,
+                        Title = existingPost.Title,
+                        ContentMarkdown = existingPost.ContentMarkdown,
+                        Status = existingPost.Status,
+                        CategoryId = existingPost.CategoryId,
+                        FeaturedImageUrl = existingPost.FeaturedImageUrl,
+                        ScheduledFor = existingPost.ScheduledFor,
+                        LocationTag = existingPost.LocationTag
+                    };
+
+                    selectedTagIdsAsString = new HashSet<string>(existingPost.TagIds.Select(id => id.ToString()));
+                    hashtagsText = string.Join(", ", existingPost.Hashtags ?? new List<string>());
+                    mentionedUsersText = string.Join(", ", existingPost.MentionedUserIds ?? new List<Guid>());
+                    featuredImagePreviewUrl = post.FeaturedImageUrl;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error loading data: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private Task OnSelectedTagsChanged(IEnumerable<string> newValues)
+    {
+        selectedTagIdsAsString = new HashSet<string>(newValues);
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private async Task OnImageSelected(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+        if (file != null)
+        {
+            using var ms = new MemoryStream();
+            await file.OpenReadStream(10 * 1024 * 1024).CopyToAsync(ms);
+            var bytes = ms.ToArray();
+            featuredImagePreviewUrl = $"data:{file.ContentType};base64,{Convert.ToBase64String(bytes)}";
+            selectedImageFile = file;
+        }
+    }
+
+    private async Task SavePost(string status, DateTime? scheduledFor = null)
+    {
+        try
+        {
+            // Tags
+            var tagGuids = selectedTagIdsAsString
+                .Select(id => Guid.TryParse(id, out var guid) ? guid : Guid.Empty)
+                .Where(g => g != Guid.Empty)
+                .ToList();
+
+            // Hashtags
+            var hashtags = string.IsNullOrWhiteSpace(hashtagsText)
+                ? new List<string>()
+                : hashtagsText.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                             .Select(s => s.Trim())
+                             .ToList();
+
+            // Mentioned Users
+            var mentionedUsers = string.IsNullOrWhiteSpace(mentionedUsersText)
+                ? new List<Guid>()
+                : mentionedUsersText.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                                    .Select(s => Guid.TryParse(s.Trim(), out var guid) ? guid : Guid.Empty)
+                                    .Where(g => g != Guid.Empty)
+                                    .ToList();
+
+            if (string.IsNullOrWhiteSpace(post.Title) || string.IsNullOrWhiteSpace(post.ContentMarkdown))
+            {
+                Snackbar.Add("Title and Content are required.", Severity.Warning);
+                return;
+            }
+
+            var dto = new CreatePostDto
+            {
+                Title = post.Title,
+                ContentMarkdown = post.ContentMarkdown,
+                Status = status,
+                CategoryId = post.CategoryId,
+                FeaturedImageFile = selectedImageFile,
+                FeaturedImageUrl = post.FeaturedImageUrl,
+                TagIds = tagGuids,
+                Hashtags = hashtags,
+                MentionedUserIds = mentionedUsers,
+                LocationTag = post.LocationTag,
+                ScheduledFor = scheduledFor
+            };
+
+            var result = await PostService.CreateOrUpdatePostAsync(dto, isUpdate: postId.HasValue, postId: postId);
+
+            if (result != null)
+            {
+                Snackbar.Add(postId.HasValue ? "Post updated successfully!" : "Post created successfully!", Severity.Success);
+                Navigation.NavigateTo("/profile");
+            }
+            else
+            {
+                Snackbar.Add("Failed to save post.", Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error saving post: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private async Task SaveAsDraft()
+    {
+        await SavePost(StatusDraft);
+    }
+
+    private async Task CreateOrPublishPost()
+    {
+        string status = StatusPublished;
+        DateTime? scheduledFor = null;
+
+        if (post.ScheduledFor.HasValue && post.ScheduledFor > DateTime.Now)
+        {
+            status = StatusScheduled;
+            scheduledFor = post.ScheduledFor;
+        }
+
+        await SavePost(status, scheduledFor);
+    }
+}

@@ -1,0 +1,267 @@
+﻿@page "/categories"
+@using Blog_app_Frontend.Models
+@using Blog_app_Frontend.Services
+@using MudBlazor
+@inject CategoryService CategoryService
+@inject MudBlazor.ISnackbar Snackbar
+
+<style>
+    .category-container {
+        min-height: 100vh;
+        background: #f4f7fc;
+        padding: 2.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .header {
+        background: white;
+        padding: 1.5rem 2rem;
+        border-radius: 12px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        border-left: 4px solid #3b82f6;
+    }
+
+    .header-text {
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        color: #1e3a8a;
+    }
+
+    .header-subtext {
+        color: #64748b;
+        font-weight: 400;
+    }
+
+    .create-card {
+        background: #e6f0ff;
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: 1px solid #bfdbfe;
+    }
+
+        .create-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+    .category-card {
+        background: #e6f0ff;
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        border: 1px solid #bfdbfe;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .category-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+    .input-field {
+        border-radius: 8px;
+        background: white;
+        transition: border-color 0.3s ease;
+    }
+
+        .input-field:hover {
+            border-color: #3b82f6;
+        }
+
+    .create-button {
+        border-radius: 24px;
+        padding: 10px 28px;
+        font-weight: 600;
+        background: #3b82f6;
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+        .create-button:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+
+    .action-button {
+        border-radius: 8px;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+    }
+
+        .action-button:hover {
+            background-color: #dbeafe;
+            transform: scale(1.1);
+        }
+
+    .delete-button:hover {
+        background-color: #fee2e2;
+    }
+
+    .no-categories {
+        background: white;
+        border-radius: 12px;
+        padding: 2.5rem;
+        text-align: center;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        border-left: 4px solid #3b82f6;
+    }
+
+    .truncate {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+</style>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="category-container">
+    <!-- Header -->
+    <MudPaper Class="header">
+        <MudText Typo="Typo.h3" Class="header-text">Category Management</MudText>
+        <MudText Typo="Typo.body2" Class="header-subtext">Organize and manage your blog categories with ease</MudText>
+    </MudPaper>
+
+    <!-- Create Category -->
+    <MudCard Elevation="0" Class="create-card">
+        <MudStack Spacing="5">
+            <MudText Typo="Typo.h5" Color="Color.Dark">Add New Category</MudText>
+            <MudTextField @bind-Value="newCategory.Name"
+                          Label="Category Name"
+                          Variant="Variant.Outlined"
+                          Class="input-field"
+                          Required="true"
+                          Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Category"
+                          AdornmentColor="Color.Primary"
+                          Placeholder="Enter category name" />
+            <MudTextField @bind-Value="newCategory.Description"
+                          Label="Description"
+                          Variant="Variant.Outlined"
+                          Class="input-field"
+                          Lines="3"
+                          Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Description"
+                          AdornmentColor="Color.Primary"
+                          Placeholder="Describe the category" />
+            <MudButton Color="Color.Primary"
+                       Variant="Variant.Filled"
+                       OnClick="CreateCategory"
+                       StartIcon="@Icons.Material.Filled.AddCircle"
+                       Class="create-button">
+                Create Category
+            </MudButton>
+        </MudStack>
+    </MudCard>
+
+    <!-- Categories List -->
+    <MudGrid Spacing="4">
+        @if (isLoading)
+        {
+            <MudItem xs="12" Class="d-flex justify-center align-center">
+                <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Large" Class="my-8" />
+            </MudItem>
+        }
+        else if (categories.Count == 0)
+        {
+            <MudItem xs="12">
+                <MudPaper Class="no-categories">
+                    <MudText Typo="Typo.body1" Color="Color.Secondary">No categories available. Create one to get started!</MudText>
+                </MudPaper>
+            </MudItem>
+        }
+        else
+        {
+            @foreach (var category in categories)
+            {
+                <MudItem xs="12" sm="6" md="4">
+                    <MudCard Elevation="0" Class="category-card">
+                        <MudStack Spacing="3">
+                            <MudText Typo="Typo.h6" Color="Color.Dark" Class="fw-bold">@category.Name</MudText>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="truncate">@(category.Description ?? "No description")</MudText>
+                            <MudCardActions Class="d-flex justify-end gap-2">
+                                <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                               Color="Color.Error"
+                                               Class="action-button delete-button"
+                                               Size="Size.Small"
+                                               OnClick="@(() => DeleteCategory(category.Id))" />
+                            </MudCardActions>
+                        </MudStack>
+                    </MudCard>
+                </MudItem>
+            }
+        }
+    </MudGrid>
+</MudContainer>
+
+@code {
+    private List<CategoryDto> categories = new();
+    private CategoryDto newCategory = new();
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCategories();
+    }
+
+    private async Task LoadCategories()
+    {
+        isLoading = true;
+        try
+        {
+            categories = await CategoryService.GetCategoriesAsync();
+        }
+        catch (Exception)
+        {
+            Snackbar.Add("Error loading categories", Severity.Error);
+        }
+        isLoading = false;
+    }
+
+    private async Task CreateCategory()
+    {
+        if (string.IsNullOrWhiteSpace(newCategory.Name))
+        {
+            Snackbar.Add("Category name is required", Severity.Warning);
+            return;
+        }
+
+        try
+        {
+            var success = await CategoryService.CreateCategoryAsync(newCategory);
+            if (success)
+            {
+                Snackbar.Add("Category created successfully", Severity.Success);
+                newCategory = new CategoryDto();
+                await LoadCategories();
+            }
+            else
+            {
+                Snackbar.Add("Failed to create category", Severity.Error);
+            }
+        }
+        catch (Exception)
+        {
+            Snackbar.Add("Error creating category", Severity.Error);
+        }
+    }
+
+    private async Task DeleteCategory(Guid id)
+    {
+        try
+        {
+            await CategoryService.DeleteCategoryAsync(id);
+            Snackbar.Add("Category deleted successfully", Severity.Success);
+            await LoadCategories();
+        }
+        catch (Exception)
+        {
+            Snackbar.Add("Error deleting category", Severity.Error);
+        }
+    }
+}

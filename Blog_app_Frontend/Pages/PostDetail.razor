@@ -1,0 +1,642 @@
+﻿@page "/posts/{id:guid}"
+@using Blog_app_Frontend.Models
+@using Blog_app_Frontend.Services
+@inject HttpClient Http
+@inject CommentService CommentService
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthStateProvider
+@using Microsoft.AspNetCore.Components.Authorization
+@using MudBlazor
+@inject IJSRuntime JS
+
+<MudThemeProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<style>
+    .modern-container {
+        padding: 24px;
+        background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
+        min-height: 100vh;
+        color: #212529;
+        font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    }
+
+    .modern-card {
+        background-color: #ffffff;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        margin-bottom: 24px;
+        transition: box-shadow 0.3s ease;
+    }
+
+        .modern-card:hover {
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+    .modern-header {
+        padding: 16px;
+        border-bottom: 1px solid #dee2e6;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .modern-avatar {
+        border: 1px solid #ced4da;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .modern-avatar:hover {
+            transform: scale(1.08);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+        }
+
+    .modern-username a {
+        color: #007bff;
+        font-weight: 500;
+        font-size: 1rem;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+        .modern-username a:hover {
+            color: #0056b3;
+        }
+
+    .modern-date {
+        color: #6c757d;
+        font-size: 0.85rem;
+        margin-top: 4px;
+    }
+
+    .modern-image {
+        object-fit: cover;
+        width: 100%;
+        max-height: 450px;
+        background-color: #f8f9fa;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+        .modern-image:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+
+    .modern-content {
+        padding: 20px;
+    }
+
+    .modern-title {
+        font-weight: 600;
+        font-size: 1.75rem;
+        color: #212529;
+        margin-bottom: 16px;
+    }
+
+    .modern-body {
+        font-size: 1rem;
+        line-height: 1.6;
+        color: #495057;
+        margin-bottom: 20px;
+    }
+
+    .modern-social {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 12px 20px;
+        border-top: 1px solid #dee2e6;
+        background-color: #f8f9fa;
+    }
+
+    .modern-social-label {
+        font-weight: 500;
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+
+    .modern-social-button {
+        padding: 8px;
+        transition: transform 0.3s ease, color 0.3s ease;
+        border-radius: 50%;
+        background-color: transparent;
+    }
+
+        .modern-social-button:hover {
+            transform: scale(1.2);
+            background-color: #e9ecef;
+        }
+
+    .modern-comments {
+        background-color: #ffffff;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .modern-comment-header {
+        font-weight: 600;
+        font-size: 1.25rem;
+        color: #212529;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .modern-comment-item {
+        padding: 8px 0;
+        border-bottom: 1px solid #dee2e6;
+        transition: background-color 0.2s ease;
+    }
+
+        .modern-comment-item:last-child {
+            border-bottom: none;
+        }
+
+        .modern-comment-item:hover {
+            background-color: #f8f9fa;
+        }
+
+    .modern-comment-header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 4px;
+    }
+
+    .modern-comment-author {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .modern-comment-content {
+        font-size: 0.9rem;
+        color: #495057;
+        line-height: 1.4;
+        margin-bottom: 6px;
+    }
+
+    .modern-comment-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+
+    .modern-comment-like {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+
+    .modern-comment-button {
+        padding: 3px 6px;
+        font-size: 0.8rem;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .modern-comment-input {
+        margin-top: 12px;
+        padding: 8px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+    }
+
+    .modern-comment-field {
+        border-radius: 6px;
+        background-color: #ffffff;
+        border: 1px solid #ced4da;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        margin-bottom: 8px;
+    }
+
+        .modern-comment-field:focus-within {
+            border-color: #007bff;
+            box-shadow: 0 0 8px rgba(0, 123, 255, 0.25);
+        }
+
+    .modern-post-button {
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-size: 0.9rem;
+        transition: background-color 0.3s ease, transform 0.3s ease;
+    }
+
+        .modern-post-button:hover {
+            transform: translateY(-2px);
+        }
+
+    .modern-loader {
+        display: block;
+        margin: 40px auto;
+    }
+
+    .modern-error {
+        background-color: #ffffff;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        color: #212529;
+        font-size: 1rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .modern-no-comments {
+        color: #6c757d;
+        font-size: 0.85rem;
+        text-align: center;
+        padding: 12px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+    }
+
+    @@keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .animate-slide-in {
+        animation: slideIn 0.4s ease-out;
+    }
+
+    @@media (max-width: 768px) {
+        .modern-container {
+            padding: 16px;
+        }
+
+        .modern-title {
+            font-size: 1.5rem;
+        }
+
+        .modern-image {
+            max-height: 350px;
+        }
+
+        .modern-comment-input {
+            padding: 6px;
+        }
+
+        .modern-social {
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .modern-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .modern-comment-header-row {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .modern-comment-actions {
+            justify-content: flex-start;
+            margin-top: 6px;
+        }
+    }
+</style>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="modern-container">
+    @if (isLoading)
+    {
+        <MudProgressCircular Color="Color.Primary" Indeterminate="true" Size="Size.Large" Class="modern-loader" />
+        <MudText Typo="Typo.body1" Align="Align.Center">Loading post details...</MudText>
+    }
+    else if (Post == null)
+    {
+        <MudAlert Severity="Severity.Error" Class="modern-error">Sorry, the post you requested does not exist.</MudAlert>
+    }
+    else
+    {
+        <MudCard Elevation="0" Class="modern-card animate-slide-in">
+            <div class="modern-header">
+                @if (!string.IsNullOrEmpty(Post.AuthorAvatarUrl))
+                {
+                    <MudAvatar Size="Size.Medium" Image="@Post.AuthorAvatarUrl" Alt="@Post.AuthorFullName" Class="modern-avatar" />
+                }
+                else
+                {
+                    <MudAvatar Size="Size.Medium" Color="Color.Primary">@Post.AuthorUsername?.FirstOrDefault()</MudAvatar>
+                }
+                <MudStack Spacing="0">
+                    <MudText Typo="Typo.subtitle1" Class="modern-username">
+                        <MudLink Href="@($"/profile/{Post.AuthorId}")" Underline="Underline.None">
+                            @(string.IsNullOrEmpty(Post.AuthorFullName) ? Post.AuthorUsername : Post.AuthorFullName)
+                        </MudLink>
+                    </MudText>
+                    <MudText Typo="Typo.caption" Class="modern-date">@Post.PublishedAt?.ToString("MMMM dd, yyyy")</MudText>
+                </MudStack>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Post.FeaturedImageUrl))
+            {
+                <MudCardMedia Image="@Post.FeaturedImageUrl" Alt="@Post.Title" Class="modern-image" />
+            }
+
+            <div class="modern-content">
+                <MudText Typo="Typo.h5" Class="modern-title">@Post.Title</MudText>
+                <MudText Typo="Typo.body1" Class="modern-body">@((MarkupString)Post.ContentHtml)</MudText>
+            </div>
+
+            <div class="modern-social">
+                <MudText Typo="Typo.subtitle2" Class="modern-social-label">Share this post:</MudText>
+                <MudIconButton Icon="@Icons.Custom.Brands.Twitter" Color="Color.Info" OnClick="@(() => ShareOnTwitter(Post))" Class="modern-social-button" />
+                <MudIconButton Icon="@Icons.Custom.Brands.Facebook" Color="Color.Primary" OnClick="@(() => ShareOnFacebook(Post))" Class="modern-social-button" />
+                <MudIconButton Icon="@Icons.Custom.Brands.LinkedIn" Color="Color.Info" OnClick="@(() => ShareOnLinkedIn(Post))" Class="modern-social-button" />
+                <MudIconButton Icon="@Icons.Material.Filled.Link" Color="Color.Secondary" OnClick="@CopyPostUrl" Class="modern-social-button" />
+            </div>
+        </MudCard>
+
+        <MudPaper Elevation="0" Class="modern-comments animate-slide-in">
+            <MudText Typo="Typo.h5" Class="modern-comment-header">Comments (@Comments.Count)</MudText>
+
+            @if (IsLoggedIn)
+            {
+                <div class="modern-comment-input animate-slide-in">
+                    <MudTextField @bind-Value="NewCommentContent"
+                                  Label="Add a comment..."
+                                  Variant="Variant.Outlined"
+                                  Lines="2"
+                                  FullWidth="true"
+                                  Class="modern-comment-field" />
+                    <MudButton Color="Color.Primary"
+                               Variant="Variant.Filled"
+                               OnClick="SubmitComment"
+                               Disabled="@isLoading"
+                               Class="modern-post-button">
+                        Post Comment
+                    </MudButton>
+                </div>
+            }
+            else
+            {
+                <MudText Typo="Typo.subtitle2" Class="modern-no-comments">Login to post a comment.</MudText>
+            }
+
+            @if (Comments != null && Comments.Any())
+            {
+                <MudList T="Comment" Class="mt-2">
+                    @foreach (var comment in Comments)
+                    {
+                        @CommentItem(comment)
+                    }
+                </MudList>
+            }
+            else
+            {
+                <MudText Typo="Typo.body2" Class="modern-no-comments">No comments yet. Be the first to comment!</MudText>
+            }
+        </MudPaper>
+    }
+</MudContainer>
+
+@code {
+    [Parameter]
+    public Guid Id { get; set; }
+
+    private PostDto? Post;
+    private bool isLoading = true;
+    private List<Comment> Comments = new();
+    private string NewCommentContent = "";
+    private bool IsLoggedIn = false;
+    private string CurrentUserId = "";
+    private string CurrentUserFullName = "";
+    private string CurrentUserAvatarUrl = "";
+    private Comment? EditingComment;
+    private string EditingContent = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            Post = await Http.GetFromJsonAsync<PostDto>($"https://localhost:7247/api/posts/{Id}");
+            if (Post == null)
+            {
+                Navigation.NavigateTo("/posts");
+                return;
+            }
+
+            await LoadCommentsAsync();
+
+            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+            IsLoggedIn = user.Identity?.IsAuthenticated ?? false;
+            if (IsLoggedIn)
+            {
+                CurrentUserId = user.FindFirst(c => c.Type == "sub")?.Value ?? "";
+                CurrentUserFullName = user.Identity?.Name ?? "You";
+                CurrentUserAvatarUrl = "";
+            }
+        }
+        catch
+        {
+            Navigation.NavigateTo("/posts");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task LoadCommentsAsync()
+    {
+        Comments = await CommentService.GetCommentsByPostIdAsync(Post!.Id);
+        StateHasChanged();
+    }
+
+    private async Task SubmitComment()
+    {
+        if (string.IsNullOrWhiteSpace(NewCommentContent) || string.IsNullOrEmpty(CurrentUserId)) return;
+
+        var created = await CommentService.CreateCommentAsync(Post!.Id, Guid.Parse(CurrentUserId), NewCommentContent);
+        if (created != null)
+        {
+            created.AuthorFullName = CurrentUserFullName;
+            created.AuthorAvatarUrl = CurrentUserAvatarUrl;
+            created.IsLikedByCurrentUser = false;
+
+            Comments.Add(created);
+            NewCommentContent = "";
+            StateHasChanged();
+        }
+    }
+
+    private RenderFragment CommentItem(Comment comment) => __builder =>
+    {
+        <MudListItem T="Comment" Class="modern-comment-item animate-slide-in">
+            <div class="modern-comment-header-row">
+                <div class="modern-comment-author">
+                    @if (!string.IsNullOrEmpty(comment.AuthorAvatarUrl))
+                    {
+                        <MudAvatar Size="Size.Small">
+                            <MudImage Src="@comment.AuthorAvatarUrl"></MudImage>
+                        </MudAvatar> 
+                    }
+                    else
+                    {
+                        <MudAvatar Size="Size.Small" Color="Color.Primary">@comment.AuthorUsername?.FirstOrDefault()</MudAvatar>
+                    }
+                    <MudText Typo="Typo.subtitle2" Class="modern-username">
+                        @(comment.AuthorFullName ?? comment.AuthorUsername ?? "Unknown")
+                    </MudText>
+                </div>
+
+                @if (comment.AuthorId.ToString() == CurrentUserId)
+                {
+                    <MudMenu Icon="@Icons.Material.Filled.MoreVert" AnchorOrigin="Origin.CenterRight" TransformOrigin="Origin.CenterRight">
+                        <MudMenuItem OnClick="() => StartEditing(comment)">Edit</MudMenuItem>
+                        <MudMenuItem OnClick="() => DeleteComment(comment)">Delete</MudMenuItem>
+                    </MudMenu>
+                }
+            </div>
+
+            @if (EditingComment == comment)
+            {
+                <MudStack Direction="Row" AlignItems="AlignItems.Center" Spacing="2" Class="mt-2">
+                    <MudTextField @bind-Value="EditingContent"
+                                  Lines="2"
+                                  FullWidth="true"
+                                  Class="modern-comment-field" />
+                    <MudButton Size="Size.Small"
+                               Color="Color.Primary"
+                               Variant="Variant.Filled"
+                               OnClick="() => SaveEdit(comment)"
+                               Class="modern-comment-button">
+                        Save
+                    </MudButton>
+                    <MudButton Size="Size.Small"
+                               Color="Color.Secondary"
+                               Variant="Variant.Outlined"
+                               OnClick="CancelEdit"
+                               Class="modern-comment-button">
+                        Cancel
+                    </MudButton>
+                </MudStack>
+            }
+            else
+            {
+                <MudText Typo="Typo.body2" Class="modern-comment-content">@comment.Content</MudText>
+                <div class="modern-comment-actions">
+                    <div class="modern-comment-like">
+                        <MudIconButton Icon="@(comment.IsLikedByCurrentUser ? Icons.Material.Filled.Favorite : Icons.Material.Outlined.FavoriteBorder)"
+                                       Color="@(comment.IsLikedByCurrentUser ? Color.Error : Color.Default)"
+                                       OnClick="() => ToggleLike(comment)"
+                                       Disabled="@isLoading"
+                                       Class="modern-social-button" />
+                        <MudText Typo="Typo.caption">@comment.LikeCount</MudText>
+                    </div>
+                </div>
+            }
+        </MudListItem>
+    };
+
+    private void StartEditing(Comment comment)
+    {
+        EditingComment = comment;
+        EditingContent = comment.Content;
+    }
+
+    private void CancelEdit()
+    {
+        EditingComment = null;
+        EditingContent = "";
+    }
+
+    private async Task SaveEdit(Comment comment)
+    {
+        if (EditingComment == null) return;
+
+        var updated = await CommentService.UpdateCommentAsync(comment.Id, Guid.Parse(CurrentUserId), EditingContent);
+        if (updated != null)
+        {
+            comment.Content = updated.Content;
+            EditingComment = null;
+            EditingContent = "";
+            StateHasChanged();
+        }
+    }
+
+    private async Task DeleteComment(Comment comment)
+    {
+        var deleted = await CommentService.DeleteCommentAsync(comment.Id, Guid.Parse(CurrentUserId));
+        if (deleted)
+        {
+            Comments.Remove(comment);
+            StateHasChanged();
+        }
+    }
+
+    private async Task ToggleLike(Comment comment)
+    {
+        if (!IsLoggedIn) return;
+
+        Comment updated;
+        if (comment.IsLikedByCurrentUser)
+        {
+            updated = await CommentService.DislikeCommentAsync(comment.Id);
+            comment.IsLikedByCurrentUser = false;
+        }
+        else
+        {
+            updated = await CommentService.LikeCommentAsync(comment.Id);
+            comment.IsLikedByCurrentUser = true;
+        }
+
+        if (updated != null)
+        {
+            comment.LikeCount = updated.LikeCount;
+            StateHasChanged();
+        }
+    }
+
+    private async Task ShareOnTwitter(PostDto post)
+    {
+        var url = Navigation.Uri;
+        var text = Uri.EscapeDataString(post.Title);
+        var twitterUrl = $"https://twitter.com/intent/tweet?url={url}&text={text}";
+        await JS.InvokeVoidAsync("open", twitterUrl, "_blank");
+    }
+
+    private async Task ShareOnFacebook(PostDto post)
+    {
+        var url = Navigation.Uri;
+        var fbUrl = $"https://www.facebook.com/sharer/sharer.php?u={url}";
+        await JS.InvokeVoidAsync("open", fbUrl, "_blank");
+    }
+
+    private async Task ShareOnLinkedIn(PostDto post)
+    {
+        var url = Navigation.Uri;
+        var linkedInUrl = $"https://www.linkedin.com/sharing/share-offsite/?url={url}";
+        await JS.InvokeVoidAsync("open", linkedInUrl, "_blank");
+    }
+
+    private async Task CopyPostUrl()
+    {
+        var url = Navigation.Uri;
+        await JS.InvokeVoidAsync("navigator.clipboard.writeText", url);
+        await JS.InvokeVoidAsync("alert", "Post URL copied to clipboard!");
+    }
+}

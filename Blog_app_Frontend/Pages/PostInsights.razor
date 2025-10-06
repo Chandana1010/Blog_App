@@ -1,0 +1,368 @@
+﻿@page "/posts/{postId:guid}/insights"
+@using Blog_app_Frontend.Models
+@using Blog_app_Frontend.Services
+@using MudBlazor
+@inject PostService PostService
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<style>
+    /* Root variables for consistent theming */
+    :root {
+        --primary-color: #594AE2;
+        --primary-dark: #3f3bb0;
+        --text-color: #333333;
+        --background-color: #f5f7fb;
+        --card-background: #ffffff;
+        --shadow-color: rgba(0, 0, 0, 0.1);
+        --accent-color: #ff6f61;
+    }
+
+    /* Main container with subtle gradient and shadow */
+    .insights-container {
+        padding: 24px;
+        border-radius: 16px;
+        background: var(--card-background);
+        box-shadow: 0 4px 20px var(--shadow-color);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        animation: fadeInUp 0.6s ease-out;
+        margin-bottom: 24px;
+    }
+
+    .insights-container:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 30px var(--shadow-color);
+    }
+
+    /* Typography for headings */
+    .insights-heading {
+        color: var(--primary-color);
+        font-weight: 700;
+        font-size: 28px;
+        margin-bottom: 24px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        animation: slideInDown 0.5s ease-out;
+    }
+
+    /* Metric heading style */
+    .metric-heading {
+        background: linear-gradient(90deg, var(--primary-color), var(--primary-dark));
+        color: #ffffff;
+        font-weight: 600;
+        padding: 8px 16px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        animation: pulse 1.5s infinite alternate;
+    }
+
+    /* Metric card styling */
+    .metric-card {
+        padding: 16px;
+        background: var(--card-background);
+        border-radius: 12px;
+        margin-bottom: 16px;
+        box-shadow: 0 2px 10px var(--shadow-color);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        animation: fadeIn 0.7s ease-out;
+    }
+
+    .metric-card:hover {
+        transform: scale(1.02);
+        box-shadow: 0 4px 15px var(--shadow-color);
+    }
+
+    /* User list styling */
+    .user-list {
+        margin-top: 8px;
+        padding-left: 16px;
+        color: var(--text-color);
+        font-size: 14px;
+        animation: slideInLeft 0.5s ease-out;
+    }
+
+    /* Comments section heading */
+    .comment-heading {
+        background: linear-gradient(90deg, var(--primary-color), var(--primary-dark));
+        color: #ffffff;
+        font-weight: 600;
+        padding: 8px 16px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        animation: pulse 1.5s infinite alternate;
+    }
+
+    /* Comment card styling */
+    .comment-card {
+        padding: 16px;
+        background: var(--card-background);
+        border-radius: 12px;
+        margin-bottom: 16px;
+        box-shadow: 0 2px 10px var(--shadow-color);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        animation: fadeIn 0.7s ease-out;
+        max-width: 100%;
+    }
+
+    .comment-card:hover {
+        transform: scale(1.02);
+        box-shadow: 0 4px 15px var(--shadow-color);
+    }
+
+    .comment-author {
+        font-weight: 600;
+        color: var(--primary-color);
+        font-size: 16px;
+        margin-bottom: 4px;
+    }
+
+    .comment-content {
+        color: var(--text-color);
+        font-size: 15px;
+        line-height: 1.6;
+        margin: 8px 0;
+    }
+
+    .comment-meta {
+        color: #666666;
+        font-size: 13px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    /* Floating back button */
+    .floating-back-button {
+        position: fixed;
+        bottom: 32px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 12px 32px;
+        background: linear-gradient(90deg, var(--primary-color), var(--primary-dark));
+        color: #ffffff;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 16px;
+        border: none;
+        box-shadow: 0 4px 15px var(--shadow-color);
+        transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+        animation: bounceIn 0.8s ease-out;
+        cursor: pointer;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .floating-back-button:hover {
+        transform: translateX(-50%) scale(1.05);
+        background: linear-gradient(90deg, var(--primary-dark), var(--primary-color));
+        box-shadow: 0 6px 20px var(--shadow-color);
+    }
+
+    /* Animations */
+    @@keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @@keyframes slideInLeft {
+        from { transform: translateX(-20px); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+
+    @@keyframes slideInDown {
+        from { transform: translateY(-20px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @@keyframes pulse {
+        from { transform: scale(1); }
+        to { transform: scale(1.02); }
+    }
+
+    @@keyframes bounceIn {
+        0% { transform: translateX(-50%) scale(0.8); opacity: 0; }
+        60% { transform: translateX(-50%) scale(1.05); opacity: 1; }
+        100% { transform: translateX(-50%) scale(1); }
+    }
+
+    /* Responsive design */
+    @@media (max-width: 600px) {
+        .insights-container {
+            padding: 16px;
+        }
+        .insights-heading {
+            font-size: 24px;
+        }
+        .floating-back-button {
+            padding: 10px 24px;
+            font-size: 14px;
+        }
+        .comment-card, .metric-card {
+            width: 100%;
+        }
+    }
+</style>
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-6 mb-6">
+    @if (isLoading)
+    {
+        <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Large" Class="my-6" />
+    }
+    else if (postInsights == null)
+    {
+        <MudAlert Severity="Severity.Error" Class="my-6">Post insights not found.</MudAlert>
+    }
+    else
+    {
+        <MudGrid>
+            <MudItem xs="12" sm="6">
+                <MudPaper Elevation="0" Class="insights-container">
+                    <MudText Typo="Typo.h4" Class="insights-heading">Post Insights</MudText>
+
+                    <!-- Views -->
+                    <MudText Typo="Typo.subtitle1" Class="metric-heading">
+                        <MudIcon Icon="@Icons.Material.Filled.Visibility" Size="Size.Small" Style="margin-right: 8px;" />
+                        Views: @postInsights.ViewsCount
+                    </MudText>
+                    <div class="metric-card">
+                        @if (postInsights.ViewedByUsers.Any())
+                        {
+                            <div class="user-list">
+                                @foreach (var user in postInsights.ViewedByUsers)
+                                {
+                                    <MudText>@user.FullName</MudText>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <MudText>No users viewed this post.</MudText>
+                        }
+                    </div>
+
+                    <!-- Likes -->
+                    <MudText Typo="Typo.subtitle1" Class="metric-heading">
+                        <MudIcon Icon="@Icons.Material.Filled.Favorite" Size="Size.Small" Style="margin-right: 8px;" />
+                        Likes: @postInsights.LikesCount
+                    </MudText>
+                    <div class="metric-card">
+                        @if (postInsights.LikedByUsers.Any())
+                        {
+                            <div class="user-list">
+                                @foreach (var user in postInsights.LikedByUsers)
+                                {
+                                    <MudText>@user.FullName</MudText>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <MudText>No users liked this post.</MudText>
+                        }
+                    </div>
+
+                    <!-- Saves -->
+                    <MudText Typo="Typo.subtitle1" Class="metric-heading">
+                        <MudIcon Icon="@Icons.Material.Filled.Bookmark" Size="Size.Small" Style="margin-right: 8px;" />
+                        Saves: @postInsights.SavesCount
+                    </MudText>
+                    <div class="metric-card">
+                        @if (postInsights.SavedByUsers.Any())
+                        {
+                            <div class="user-list">
+                                @foreach (var user in postInsights.SavedByUsers)
+                                {
+                                    <MudText>@user.FullName</MudText>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <MudText>No users saved this post.</MudText>
+                        }
+                    </div>
+                </MudPaper>
+            </MudItem>
+            <MudItem xs="12" sm="6">
+                <MudPaper Elevation="0" Class="insights-container">
+                    <MudText Typo="Typo.h6" Class="comment-heading">
+                        <MudIcon Icon="@Icons.Material.Filled.Comment" Size="Size.Small" Style="margin-right: 8px;" />
+                        Comments (@postInsights.CommentsCount)
+                    </MudText>
+                    @if (postInsights.Comments.Any())
+                    {
+                        @foreach (var comment in postInsights.Comments)
+                        {
+                            <div class="comment-card">
+                                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                                    <MudAvatar Size="Size.Medium" Image="@comment.Author.AvatarUrl" Style="border: 2px solid var(--primary-color);">
+                                        @if (string.IsNullOrWhiteSpace(comment.Author.AvatarUrl))
+                                        {
+                                            @comment.Author.FullName?.Split(' ').Select(n => n.First()).Take(2)
+                                        }
+                                    </MudAvatar>
+                                    <MudText Class="comment-author">@comment.Author.FullName</MudText>
+                                </MudStack>
+                                <MudText Class="comment-content">@comment.Content</MudText>
+                                <MudText Class="comment-meta">
+                                    <span><MudIcon Icon="@Icons.Material.Filled.Favorite" Size="Size.Small" Style="vertical-align: middle; margin-right: 4px;" /> @comment.LikeCount</span>
+                                    <span>@comment.CreatedAt.ToLocalTime().ToString("g")</span>
+                                </MudText>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <MudText>No comments available.</MudText>
+                    }
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+
+        <MudButton Variant="Variant.Filled" Class="floating-back-button" OnClick="GoBack">
+            <MudIcon Icon="@Icons.Material.Filled.ArrowBack" Size="Size.Medium" Style="margin-right: 8px;" />
+            Back to Posts
+        </MudButton>
+    }
+</MudContainer>
+
+@code {
+    [Parameter] public Guid postId { get; set; }
+
+    private PostInsightsDto postInsights;
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            postInsights = await PostService.GetPostInsightsAsync(postId);
+        }
+        catch (Exception ex)
+        {
+            await JS.InvokeVoidAsync("alert", $"Error loading post insights: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/profile");
+    }
+}

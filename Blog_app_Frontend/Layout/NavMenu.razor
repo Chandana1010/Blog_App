@@ -1,0 +1,176 @@
+﻿@using Blog_app_Frontend.Services
+@using MudBlazor
+@inject AuthService AuthService
+@inject NavigationManager Navigation
+
+<style>
+    .navbar {
+        background-color: #ffffff;
+        box-shadow: 2px 0 8px rgba(0,0,0,0.1);
+        padding: 1rem;
+        width: 240px;
+        height: 91vh;
+        position: fixed;
+        top: 64px; /* Space for 64px app bar */
+        left: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .navbar-nav {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        width: 100%;
+    }
+
+    .nav-item {
+        margin: 0.5rem 0;
+        width: 100%;
+    }
+
+    .nav-link {
+        color: #000000 !important;
+        font-weight: 500;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+        width: 100%;
+        border-radius: 4px;
+    }
+
+        .nav-link:hover {
+            color: #60a5fa !important;
+            transform: translateX(8px);
+            background-color: #eff6ff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .nav-link.active {
+            color: black !important;
+            background-color: #dbeafe;
+            border-left: 4px solid #60a5fa;
+            font-weight: bold;
+            transform: scale(1.02);
+            transition: all 0.2s ease;
+        }
+
+    .footer-logout {
+        background-color: #ffffff;
+        padding: 1rem;
+        margin-top: auto;
+        border-top: 1px solid #e5e7eb;
+        width: 100%;
+    }
+
+    .btn-logout {
+        background-color: transparent;
+        color: #000000;
+        padding: 0.5rem 1rem;
+        border-radius: 1.25rem;
+        transition: all 0.3s ease;
+        width: 75%;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .btn-logout:hover {
+            background-color: red;
+            color: #ffffff;
+            border-color: red;
+            transform: translateX(5px);
+        }
+</style>
+
+<nav class="navbar">
+    <div class="@NavMenuCssClass navbar-collapse">
+        <ul class="navbar-nav">
+            @if (isLoggedIn)
+            {
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="posts" Match="NavLinkMatch.All">
+                        <MudIcon Icon="@Icons.Material.Filled.Article" Size="Size.Medium" />
+                        Posts
+                    </NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="categories">
+                        <MudIcon Icon="@Icons.Material.Filled.Category" Size="Size.Medium" />
+                        Categories
+                    </NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="tags">
+                        <MudIcon Icon="@Icons.Material.Filled.Label" Size="Size.Medium" />
+                        Tags
+                    </NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="profile">
+                        <MudIcon Icon="@Icons.Material.Filled.Person" Size="Size.Medium" />
+                        Profile
+                    </NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="create-post">
+                        <MudIcon Icon="@Icons.Material.Filled.Create" Size="Size.Medium" />
+                        Create Post
+                    </NavLink>
+                </li>
+            }
+            else
+            {
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="login">
+                        <MudIcon Icon="@Icons.Material.Filled.Login" Size="Size.Medium" />
+                        Login
+                    </NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="register">
+                        <MudIcon Icon="@Icons.Material.Filled.PersonAdd" Size="Size.Medium" />
+                        Register
+                    </NavLink>
+                </li>
+            }
+        </ul>
+    </div>
+
+    @if (isLoggedIn)
+    {
+        <footer class="footer-logout">
+            <button class="btn-logout" @onclick="Logout">
+                <MudIcon Icon="@Icons.Material.Filled.Logout" Size="Size.Medium" />
+                Logout
+            </button>
+        </footer>
+    }
+</nav>
+
+@code {
+    private bool collapseNavMenu = false; /* Default to show menu since toggler is removed */
+    private bool isLoggedIn = false;
+
+    private string? NavMenuCssClass => collapseNavMenu ? "collapse" : "collapse show";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await AuthService.LoadTokenAsync();
+        var token = await AuthService.GetTokenFromLocalStorageAsync();
+        isLoggedIn = !string.IsNullOrEmpty(token);
+    }
+
+    private void ToggleNavMenu() => collapseNavMenu = !collapseNavMenu;
+
+    private async Task Logout()
+    {
+        await AuthService.LogoutAsync();
+        isLoggedIn = false;
+        Navigation.NavigateTo("login");
+    }
+}

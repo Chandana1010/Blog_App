@@ -1,0 +1,946 @@
+﻿@page "/posts"
+@page "/posts/{searchQuery}"
+@using Microsoft.AspNetCore.Authorization
+@using Blog_app_Frontend.Models
+@using Blog_app_Frontend.Services
+@attribute [Authorize]
+@inject PostService PostService
+@inject LikeService LikeService
+@inject CommentService CommentService
+@inject SavedPostService SavedPostService
+@inject NavigationManager Navigation
+@using MudBlazor
+
+<MudThemeProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<style>
+    .sleek-container {
+        padding: 24px;
+        background: linear-gradient(180deg, #ffffff 0%, #f5f6f8 100%);
+        min-height: 100vh;
+        color: #1a202c;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    .sleek-header-row {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        gap: 16px;
+        flex-wrap: nowrap;
+    }
+
+    .sleek-header {
+        font-weight: 700;
+        font-size: 1.75rem;
+        color: #262626;
+        letter-spacing: -0.5px;
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .sleek-search-container {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+        max-width: 250px;
+    }
+
+    .sleek-search {
+        border-radius: 24px;
+        background-color: transparent;
+        border: none;
+        transition: all 0.3s ease-in-out;
+        box-shadow: none;
+        padding: 6px 12px 6px 36px;
+        width: 100%;
+        max-width: 200px;
+        font-size: 0.85rem;
+        position: relative;
+    }
+
+        .sleek-search:hover {
+            background-color: #f0f0f0;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .sleek-search:focus-within {
+            background-color: #f0f0f0;
+            box-shadow: 0 1px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .sleek-search .mud-input-adornment {
+            color: #767676;
+            transition: color 0.2s ease;
+            font-size: 0.9rem;
+            position: absolute;
+            left: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .sleek-search:focus-within .mud-input-adornment {
+            color: #333;
+        }
+
+    .sleek-search-clear {
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        opacity: 0.7;
+        font-size: 0.9rem;
+    }
+
+        .sleek-search-clear:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+    .sleek-back-button {
+        padding: 6px;
+        transition: transform 0.3s ease, color 0.3s ease;
+        min-width: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .sleek-back-button:hover {
+            transform: scale(1.15);
+            color: #e60023 !important;
+        }
+
+        .sleek-back-button:active {
+            animation: pulse 0.3s ease;
+        }
+
+    .sleek-loader {
+        display: block;
+        margin: 24px auto;
+    }
+
+    .sleek-alert {
+        background-color: #ffffff;
+        border: 1px solid #e0e0e0;
+        border-radius: 12px;
+        padding: 16px;
+        text-align: center;
+        color: #262626;
+        font-size: 0.95rem;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .sleek-grid {
+        animation: fadeIn 0.5s ease-in;
+    }
+
+    .sleek-card {
+        background-color: #ffffff;
+        border: 1px solid #e0e0e0;
+        border-radius: 16px;
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        padding: 12px;
+        max-height: 450px;
+        position: relative;
+    }
+
+        .sleek-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        }
+
+    .sleek-card-header {
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .sleek-avatar {
+        border: 2px solid #ffffff;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s ease;
+    }
+
+        .sleek-avatar:hover {
+            transform: scale(1.05);
+        }
+
+    .sleek-username a {
+        color: #000000;
+        font-weight: 600;
+        font-size: 0.95rem;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+        .sleek-username a:hover {
+            color: #e60023;
+        }
+
+    .sleek-date {
+        color: #8e8e8e;
+        font-size: 0.8rem;
+        margin-left: 6px;
+    }
+
+    .sleek-image {
+        object-fit: cover;
+        width: 100%;
+        height: 200px;
+        background-color: #fafafa;
+        transition: opacity 0.3s ease;
+    }
+
+        .sleek-image:hover {
+            opacity: 0.92;
+        }
+
+    .sleek-actions {
+        padding: 8px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 12px;
+    }
+
+    .sleek-icon-button {
+        padding: 6px;
+        transition: transform 0.3s ease, color 0.3s ease;
+        min-width: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .sleek-icon-button:hover {
+            transform: scale(1.15);
+            color: #e60023 !important;
+        }
+
+        .sleek-icon-button:active {
+            animation: pulse 0.3s ease;
+        }
+
+    .sleek-like-button:active {
+        animation: like-pulse 0.3s ease;
+    }
+
+    @@keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.25); }
+        100% { transform: scale(1); }
+    }
+
+    @@keyframes like-pulse {
+        0% { transform: scale(1); color: inherit; }
+        50% { transform: scale(1.4); color: #e60023; }
+        100% { transform: scale(1); }
+    }
+
+    .sleek-counts {
+        padding: 0 16px 8px;
+        font-size: 0.95rem;
+        color: #262626;
+        font-weight: 500;
+    }
+
+    .sleek-caption {
+        padding: 0 16px 12px;
+        font-size: 0.95rem;
+        color: #262626;
+        line-height: 1.5;
+    }
+
+        .sleek-caption strong {
+            font-weight: 600;
+        }
+
+    .sleek-read-more {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        color: #ffffff !important;
+        background-color: #007bff;
+        transition: transform 0.3s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        right: 16px;
+        bottom: 16px;
+        z-index: 10;
+        line-height: 40px;
+    }
+
+        .sleek-read-more:hover {
+            background-color: #0056b3 !important;
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+    .sleek-read-more .mud-icon-root {
+        font-size: 1rem;
+    }
+
+    .animate-fade-in {
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sleek-skeleton-card {
+        background-color: #ffffff;
+        border: 1px solid #e0e0e0;
+        border-radius: 16px;
+        overflow: hidden;
+        padding: 12px;
+        max-height: 450px;
+        position: relative;
+    }
+
+    .sleek-skeleton-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+    }
+
+    .sleek-skeleton-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: skeleton-shimmer 1.5s infinite;
+    }
+
+    .sleek-skeleton-text {
+        width: 60%;
+        height: 16px;
+        border-radius: 4px;
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: skeleton-shimmer 1.5s infinite;
+    }
+
+    .sleek-skeleton-image {
+        width: 100%;
+        height: 200px;
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: skeleton-shimmer 1.5s infinite;
+    }
+
+    .sleek-skeleton-actions {
+        padding: 8px 16px;
+        display: flex;
+        gap: 12px;
+    }
+
+    .sleek-skeleton-action {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: skeleton-shimmer 1.5s infinite;
+    }
+
+    .sleek-skeleton-caption {
+        padding: 0 16px 12px;
+    }
+
+    .sleek-skeleton-line {
+        width: 80%;
+        height: 12px;
+        border-radius: 4px;
+        margin-bottom: 8px;
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: skeleton-shimmer 1.5s infinite;
+    }
+
+    .sleek-skeleton-read-more {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: skeleton-shimmer 1.5s infinite;
+        position: absolute;
+        right: 16px;
+        bottom: 16px;
+        z-index: 10;
+    }
+
+    @@keyframes skeleton-shimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+
+    .filter-menu-main {
+        position: absolute;
+        top: 64px;
+        right: 10px;
+        z-index: 1000;
+        min-width: 200px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        background-color: #ffffff;
+        padding: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .filter-menu-item {
+        padding: 12px 16px;
+        border-radius: 6px;
+        margin: 4px 0;
+        transition: background-color 0.2s ease;
+        cursor: pointer;
+        color: #333;
+        font-size: 0.95rem;
+    }
+
+        .filter-menu-item:hover {
+            background-color: #f5f5f5;
+        }
+
+        .filter-menu-item:active {
+            background-color: #e0e0e0;
+        }
+
+    .filter-menu {
+        position: absolute;
+        top: 64px;
+        right: 10px;
+        z-index: 1000;
+        min-width: 250px;
+        max-height: 400px;
+        overflow-y: auto;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        background-color: #ffffff;
+        padding: 16px;
+        transition: all 0.3s ease;
+    }
+
+    .filter-menu-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .filter-menu-title {
+        font-size: 1.1rem;
+        font-weight: 500;
+        color: #333;
+    }
+
+    .filter-list-item {
+        padding: 12px 16px;
+        border-radius: 6px;
+        margin: 4px 0;
+        transition: background-color 0.2s ease;
+        cursor: pointer;
+    }
+
+        .filter-list-item:hover {
+            background-color: #f5f5f5;
+        }
+
+        .filter-list-item:active {
+            background-color: #e0e0e0;
+        }
+
+        .filter-list-item.selected {
+            background-color: #e3f2fd;
+        }
+
+    .apply-button {
+        margin-top: 16px;
+        width: 100%;
+        text-align: center;
+    }
+
+    .back-button {
+        color: #666;
+        transition: color 0.2s ease;
+    }
+
+        .back-button:hover {
+            color: #333;
+        }
+
+    .date-range-error {
+        color: #d32f2f;
+        font-size: 0.85rem;
+        margin-top: 8px;
+    }
+
+    /* Responsive adjustments */
+    @@media (max-width: 600px) {
+        .sleek-header-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .sleek-search-container {
+            width: 100%;
+            justify-content: flex-end;
+        }
+
+        .sleek-search {
+            max-width: 100%;
+            font-size: 0.8rem;
+        }
+
+        .sleek-search .mud-input-adornment,
+        .sleek-search-clear {
+            font-size: 0.8rem;
+        }
+
+        .sleek-back-button {
+            min-width: 28px;
+        }
+
+        .filter-menu-main,
+        .filter-menu {
+            right: 0;
+            width: 100%;
+            max-width: none;
+        }
+    }
+</style>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-6 sleek-container">
+    <MudFlex Class="sleek-header-row">
+        <MudText Typo="Typo.h5" Class="sleek-header">
+            @(string.IsNullOrWhiteSpace(searchQuery) ? "Latest Posts" : $"Search Results for \"{searchQuery}\"")
+        </MudText>
+        <MudFlex Class="sleek-search-container">
+            <MudIconButton Icon="@Icons.Material.Filled.FilterList" Color="Color.Inherit" OnClick="@ToggleFilterMenu" Class="sleek-back-button" />
+            @if (!string.IsNullOrWhiteSpace(searchQuery))
+            {
+                <MudIconButton Icon="@Icons.Material.Filled.ArrowBack"
+                               Color="Color.Default"
+                               Size="Size.Small"
+                               OnClick="ClearSearch"
+                               Class="sleek-back-button" />
+            }
+            <MudTextField @bind-Value="searchInput"
+                          Placeholder="Search posts..."
+                          Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search"
+                          AdornmentEnd="@(string.IsNullOrEmpty(searchInput) ? null : Icons.Material.Filled.Close)"
+                          OnAdornmentEndClick="ClearSearch"
+                          Immediate="true"
+                          Variant="Variant.Text"
+                          Size="Size.Small"
+                          OnKeyUp="@(async args =>
+                          {
+                              if (args.Key == "Enter" && !string.IsNullOrWhiteSpace(searchInput))
+                              {
+                                  Navigation.NavigateTo($"/posts/{Uri.EscapeDataString(searchInput)}");
+                              }
+                          })"
+                          Class="sleek-search"
+                          AdornmentEndClass="sleek-search-clear" />
+        </MudFlex>
+    </MudFlex>
+
+    @if (ShowFilterMenuMain)
+    {
+        <MudPaper Class="filter-menu-main">
+            <MudList T="string" Class="mt-2">
+                <MudListItem T="string" Class="filter-menu-item" OnClick="@(() => ShowFilterOptions(FilterType.Category))">Category</MudListItem>
+                <MudListItem T="string" Class="filter-menu-item" OnClick="@(() => ShowFilterOptions(FilterType.Author))">Author</MudListItem>
+                <MudListItem T="string" Class="filter-menu-item" OnClick="@(() => ShowFilterOptions(FilterType.Location))">Location</MudListItem>
+                <MudListItem T="string" Class="filter-menu-item" OnClick="@(() => ShowFilterOptions(FilterType.Date))">Date</MudListItem>
+            </MudList>
+        </MudPaper>
+    }
+
+    @if (ShowFilterMenu)
+    {
+        <MudPaper Class="filter-menu">
+            <div class="filter-menu-header">
+                <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" Class="back-button" OnClick="@ReturnToMainFilterMenu" />
+                <MudText Class="filter-menu-title">@SelectedFilterType Filters</MudText>
+            </div>
+
+            <MudList T="string" Class="mt-2">
+                @switch (SelectedFilterType)
+                {
+                    case FilterType.Category:
+                        @foreach (var cat in FilterOptions.Categories)
+                        {
+                            <MudListItem T="string"
+                                         Class="@($"filter-list-item {(SelectedFilterValue == cat.Name ? "selected" : "")}")"
+                                         OnClick="@(() => SelectFilterItem(cat.Name))">@cat.Name</MudListItem>
+                        }
+                        break;
+
+                    case FilterType.Author:
+                        @foreach (var author in FilterOptions.Authors)
+                        {
+                            <MudListItem T="string"
+                                         Class="@($"filter-list-item {(SelectedFilterValue == author.Username ? "selected" : "")}")"
+                                         OnClick="@(() => SelectFilterItem(author.Username))">@author.FullName</MudListItem>
+                        }
+                        break;
+
+                    case FilterType.Location:
+                        @foreach (var loc in FilterOptions.Locations)
+                        {
+                            <MudListItem T="string"
+                                         Class="@($"filter-list-item {(SelectedFilterValue == loc ? "selected" : "")}")"
+                                         OnClick="@(() => SelectFilterItem(loc))">@loc</MudListItem>
+                        }
+                        break;
+
+                    case FilterType.Date:
+                        <MudDateRangePicker Label="Select Date Range"
+                                            @bind-DateRange="SelectedDateRange"
+                                            Placeholder="Select start and end dates" />
+                        @if (!IsValidDateRange)
+                        {
+                            <MudText Class="date-range-error">
+                                Please select a valid date range (end date must be after start date).
+                            </MudText>
+                        }
+                        break;
+                }
+            </MudList>
+
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       Class="apply-button"
+                       OnClick="@ApplyFilter"
+                       Disabled="@(SelectedFilterType == FilterType.Date ? !IsValidDateRange : string.IsNullOrEmpty(SelectedFilterValue))">
+                Apply
+            </MudButton>
+        </MudPaper>
+    }
+
+    @if (isLoading)
+    {
+        <MudGrid Spacing="3" Justify="Justify.FlexStart" Class="sleek-grid">
+            @for (int i = 0; i < 6; i++)
+            {
+                <MudItem xs="12" sm="6" md="4">
+                    <div class="sleek-skeleton-card animate-fade-in">
+                        <div class="sleek-skeleton-header">
+                            <div class="sleek-skeleton-avatar"></div>
+                            <div class="sleek-skeleton-text"></div>
+                        </div>
+                        <div class="sleek-skeleton-image"></div>
+                        <div class="sleek-skeleton-actions">
+                            <div class="sleek-skeleton-action"></div>
+                            <div class="sleek-skeleton-action"></div>
+                            <div class="sleek-skeleton-action"></div>
+                        </div>
+                        <div class="sleek-skeleton-caption">
+                            <div class="sleek-skeleton-line"></div>
+                            <div class="sleek-skeleton-line" style="width: 60%"></div>
+                        </div>
+                        <div class="sleek-skeleton-read-more"></div>
+                    </div>
+                </MudItem>
+            }
+        </MudGrid>
+    }
+    else if (posts == null || !posts.Any())
+    {
+        <MudAlert Severity="Severity.Info" Class="sleek-alert">No posts found.</MudAlert>
+    }
+    else
+    {
+        <MudGrid Spacing="3" Justify="Justify.FlexStart" Class="sleek-grid">
+            @foreach (var post in posts)
+            {
+                <MudItem xs="12" sm="6" md="4">
+                    <MudCard Elevation="0" Class="sleek-card animate-fade-in">
+                        <div class="sleek-card-header">
+                            @if (!string.IsNullOrEmpty(post.AuthorAvatarUrl))
+                            {
+                                <MudAvatar Size="Size.Medium">
+                                    <MudImage Src="@post.AuthorAvatarUrl"></MudImage>
+                                </MudAvatar> 
+                            }
+                            else
+                            {
+                                <MudAvatar Size="Size.Medium" Color="Color.Primary">@post.AuthorUsername?.FirstOrDefault()</MudAvatar>
+                            }
+                            <MudText Typo="Typo.subtitle2" Class="sleek-username">
+                                <MudLink Href="@($"/profile/{post.AuthorId}")" Underline="Underline.None">
+                                    @(string.IsNullOrEmpty(post.AuthorFullName) ? post.AuthorUsername : post.AuthorFullName)
+                                </MudLink>
+                                <span class="sleek-date">@post.PublishedAt?.ToString("dd MMM yyyy")</span>
+                            </MudText>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(post.FeaturedImageUrl))
+                        {
+                            <MudCardMedia Image="@post.FeaturedImageUrl" Height="200" Alt="@post.Title" Class="sleek-image" />
+                        }
+
+                        <div class="sleek-actions">
+                            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                                <MudIconButton Icon="@(post.IsLikedByCurrentUser ? Icons.Material.Filled.Favorite : Icons.Material.Outlined.FavoriteBorder)"
+                                               Color="@(post.IsLikedByCurrentUser ? Color.Error : Color.Default)"
+                                               OnClick="() => ToggleLikeDislike(post)"
+                                               Size="Size.Medium"
+                                               Class="sleek-icon-button sleek-like-button" />
+                                <MudIconButton Icon="@Icons.Material.Filled.Comment"
+                                               Color="Color.Default"
+                                               Size="Size.Medium"
+                                               OnClick="@(() => Navigation.NavigateTo($"/posts/{post.Id}"))"
+                                               Class="sleek-icon-button" />
+                                <MudIconButton Icon="@(post.IsSavedByCurrentUser ? Icons.Material.Filled.Bookmark : Icons.Material.Outlined.BookmarkBorder)"
+                                               Color="Color.Primary"
+                                               OnClick="() => ToggleSavePost(post)"
+                                               Size="Size.Medium"
+                                               Class="sleek-icon-button" />
+                            </MudStack>
+                        </div>
+
+                        <div class="sleek-counts">
+                            <MudText Typo="Typo.body2">
+                                @post.LikeCount @(post.LikeCount == 1 ? "like" : "likes") • @post.CommentCount @(post.CommentCount == 1 ? "comment" : "comments")
+                            </MudText>
+                        </div>
+
+                        <div class="sleek-caption">
+                            <MudText Typo="Typo.body2">
+                                <strong>@(string.IsNullOrEmpty(post.AuthorFullName) ? post.AuthorUsername : post.AuthorFullName)</strong>
+                                @GetExcerpt(post.ContentHtml, 100)
+                            </MudText>
+                        </div>
+
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="@($"/posts/{post.Id}")" Class="sleek-read-more">
+                            <MudIcon Icon="@Icons.Material.Filled.ArrowForward" Size="Size.Small" />
+                        </MudButton>
+                    </MudCard>
+                </MudItem>
+            }
+        </MudGrid>
+    }
+</MudContainer>
+
+@code {
+    [Parameter] public string? searchQuery { get; set; }
+    private string searchInput = "";
+    private List<PostDto>? posts;
+    private bool isLoading = true;
+
+    public enum FilterType
+    {
+        Category,
+        Author,
+        Location,
+        Date
+    }
+
+    private FilterOptionsDto FilterOptions { get; set; } = new();
+    private FilterType SelectedFilterType { get; set; }
+    private bool ShowFilterMenu { get; set; } = false;
+    private bool ShowFilterMenuMain { get; set; } = false;
+    private string SelectedFilterValue { get; set; } = string.Empty;
+    private MudBlazor.DateRange SelectedDateRange { get; set; } =
+        new MudBlazor.DateRange(DateTime.Today.AddDays(-7), DateTime.Today);
+
+    private bool IsValidDateRange =>
+        SelectedDateRange?.Start != null &&
+        SelectedDateRange?.End != null &&
+        SelectedDateRange.End >= SelectedDateRange.Start;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadFilterOptions();
+        await LoadPosts();
+    }
+
+    private async Task LoadFilterOptions()
+    {
+        try
+        {
+            FilterOptions = await PostService.GetFilterOptionsAsync() ?? new FilterOptionsDto();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Failed to load filter options: {ex.Message}");
+        }
+    }
+
+    private void ToggleFilterMenu()
+    {
+        ShowFilterMenuMain = !ShowFilterMenuMain;
+        if (ShowFilterMenuMain)
+            ShowFilterMenu = false;
+    }
+
+    private void ShowFilterOptions(FilterType type)
+    {
+        SelectedFilterType = type;
+        ShowFilterMenu = true;
+        ShowFilterMenuMain = false;
+        SelectedFilterValue = string.Empty;
+
+        if (type == FilterType.Date)
+            SelectedDateRange = new MudBlazor.DateRange(DateTime.Today.AddDays(-7), DateTime.Today);
+    }
+
+    private void SelectFilterItem(string value)
+    {
+        SelectedFilterValue = value;
+    }
+
+    private void ApplyFilter()
+    {
+        if (SelectedFilterType == FilterType.Date)
+        {
+            if (IsValidDateRange)
+            {
+                ShowFilterMenu = false;
+                string url = $"/posts?filter={SelectedFilterType}&start={Uri.EscapeDataString(SelectedDateRange.Start.Value.ToString("yyyy-MM-dd"))}&end={Uri.EscapeDataString(SelectedDateRange.End.Value.ToString("yyyy-MM-dd"))}";
+                Navigation.NavigateTo(url);
+            }
+        }
+        else if (!string.IsNullOrEmpty(SelectedFilterValue))
+        {
+            ShowFilterMenu = false;
+            string url = $"/posts?filter={SelectedFilterType}&value={Uri.EscapeDataString(SelectedFilterValue)}";
+            Navigation.NavigateTo(url);
+        }
+    }
+
+    private void ReturnToMainFilterMenu()
+    {
+        ShowFilterMenu = false;
+        ShowFilterMenuMain = true;
+    }
+
+    private async Task LoadPosts()
+    {
+        try
+        {
+            isLoading = true;
+
+            if (string.IsNullOrWhiteSpace(searchQuery))
+            {
+                posts = await PostService.GetPublishedPostsAsync();
+                posts = posts?.OrderByDescending(p => p.PublishedAt).ToList();
+            }
+            else
+            {
+                posts = await PostService.SearchPostsAsync(searchQuery);
+                posts = posts?.OrderByDescending(p => p.PublishedAt).ToList();
+            }
+
+            if (posts != null)
+            {
+                var savedPosts = await SavedPostService.GetSavedPostsAsync();
+                var savedPostIds = savedPosts.Select(p => p.Id).ToHashSet();
+
+                foreach (var post in posts)
+                {
+                    post.IsLikedByCurrentUser = await LikeService.HasUserLikedAsync(post.Id);
+                    post.LikeCount = await LikeService.GetLikeCountAsync(post.Id);
+                    var comments = await CommentService.GetCommentsByPostIdAsync(post.Id);
+                    post.CommentCount = comments.Count;
+                    post.IsSavedByCurrentUser = savedPostIds.Contains(post.Id);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error fetching posts: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task ToggleLikeDislike(PostDto post)
+    {
+        try
+        {
+            if (post.IsLikedByCurrentUser)
+            {
+                var success = await LikeService.DislikeAsync(post.Id);
+                if (success)
+                {
+                    post.IsLikedByCurrentUser = false;
+                    post.LikeCount--;
+                }
+            }
+            else
+            {
+                var success = await LikeService.LikeAsync(post.Id);
+                if (success)
+                {
+                    post.IsLikedByCurrentUser = true;
+                    post.LikeCount++;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error toggling like/dislike: {ex.Message}");
+        }
+    }
+
+    private async Task ToggleSavePost(PostDto post)
+    {
+        try
+        {
+            if (post.IsSavedByCurrentUser)
+            {
+                var success = await SavedPostService.RemoveSavedPostAsync(post.Id);
+                if (success)
+                    post.IsSavedByCurrentUser = false;
+            }
+            else
+            {
+                var savedPost = await SavedPostService.SavePostAsync(post.Id);
+                if (savedPost != null)
+                    post.IsSavedByCurrentUser = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error toggling save post: {ex.Message}");
+        }
+    }
+
+    private string GetExcerpt(string htmlContent, int maxLength = 100)
+    {
+        if (string.IsNullOrEmpty(htmlContent))
+            return string.Empty;
+
+        var plainText = System.Text.RegularExpressions.Regex.Replace(htmlContent, "<.*?>", string.Empty);
+        return plainText.Length <= maxLength ? plainText : plainText.Substring(0, maxLength) + "...";
+    }
+
+    private async Task ClearSearch()
+    {
+        searchInput = "";
+        searchQuery = null;
+        Navigation.NavigateTo("/posts", forceLoad: false);
+        await LoadPosts();
+    }
+}

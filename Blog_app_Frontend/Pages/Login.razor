@@ -1,0 +1,445 @@
+﻿@page "/login"
+@inject AuthService AuthService
+@inject NavigationManager Navigation
+@using Blog_app_Frontend.Services
+@using MudBlazor
+
+<MudThemeProvider Theme="@_theme" />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<style>
+    .login-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(145deg, #e0e7ff 0%, #c3ddff 100%); /* Softer gradient */
+        padding: 32px;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        position: relative;
+        overflow: hidden;
+        isolation: isolate; /* Ensure particles stay behind content */
+    }
+
+    .login-particle {
+        position: absolute;
+        background: rgba(59, 130, 246, 0.4); /* Blue accent particle */
+        border-radius: 50%;
+        pointer-events: none;
+        animation: drift 15s infinite ease-in-out;
+        box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+    }
+
+        .login-particle:nth-child(1) {
+            width: 12px;
+            height: 12px;
+            top: 15%;
+            left: 25%;
+            animation-delay: 0s;
+            animation-duration: 18s;
+        }
+
+        .login-particle:nth-child(2) {
+            width: 8px;
+            height: 8px;
+            top: 60%;
+            left: 65%;
+            animation-delay: 3s;
+            animation-duration: 12s;
+        }
+
+        .login-particle:nth-child(3) {
+            width: 10px;
+            height: 10px;
+            top: 35%;
+            left: 45%;
+            animation-delay: 5s;
+            animation-duration: 20s;
+        }
+
+        .login-particle:nth-child(4) {
+            width: 14px;
+            height: 14px;
+            top: 75%;
+            left: 15%;
+            animation-delay: 7s;
+            animation-duration: 16s;
+        }
+
+    .login-form-wrapper {
+        max-width: 420px;
+        width: 100%;
+        background: rgba(255, 255, 255, 0.95); /* Slightly translucent */
+        backdrop-filter: blur(12px); /* Glassmorphism effect */
+        border-radius: 16px;
+        box-shadow: 0 8px 32px rgba(59, 130, 246, 0.15);
+        padding: 40px;
+        position: relative;
+        z-index: 10;
+        animation: slideUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+
+        .login-form-wrapper:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(59, 130, 246, 0.25);
+        }
+
+    .login-header {
+        text-align: center;
+        margin-bottom: 32px;
+    }
+
+    .login-header-title {
+        color: #1e3a8a; /* Deep blue for contrast */
+        font-weight: 700;
+        animation: fadeIn 0.8s ease-out forwards;
+    }
+
+    .login-header-subtitle {
+        color: #64748b;
+        font-weight: 400;
+        animation: fadeIn 0.8s ease-out forwards;
+        animation-delay: 0.3s;
+    }
+
+    .login-form {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .login-textfield {
+        background: #f8fafc;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        animation: fadeInUp 0.6s ease-out forwards;
+        animation-delay: calc(0.2s * var(--i));
+        position: relative;
+        overflow: hidden;
+    }
+
+        .login-textfield::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.4s ease;
+        }
+
+        .login-textfield:focus-within::before {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        .login-textfield:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+
+        .login-textfield:focus-within {
+            border-color: #3b82f6 !important;
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .login-textfield .mud-input-adornment {
+            color: #64748b;
+            font-size: 1.2rem;
+            transition: color 0.3s ease;
+        }
+
+        .login-textfield:focus-within .mud-input-adornment {
+            color: #3b82f6;
+        }
+
+    .login-button {
+        border-radius: 50px;
+        background: linear-gradient(90deg, #3b82f6, #60a5fa);
+        color: #ffffff !important;
+        padding: 14px;
+        font-size: 1rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+        animation: fadeInUp 0.6s ease-out forwards;
+        animation-delay: 0.5s;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .login-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .login-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+        }
+
+            .login-button:hover::before {
+                width: 400px;
+                height: 400px;
+            }
+
+        .login-button:active {
+            transform: scale(0.98);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+    .login-message {
+        margin-top: 24px;
+        padding: 12px 16px;
+        border-radius: 10px;
+        text-align: center;
+        font-size: 0.95rem;
+        animation: popIn 0.6s ease-out forwards;
+        background: rgba(59, 130, 246, 0.08);
+        border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+
+        .login-message.success {
+            color: #1d4ed8;
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .login-message.error {
+            color: #b91c1c;
+            background: rgba(248, 113, 113, 0.1);
+            border-color: rgba(248, 113, 113, 0.2);
+        }
+
+    .register-link {
+        margin-top: 24px;
+        text-align: center;
+        font-size: 0.95rem;
+        animation: fadeInUp 0.6s ease-out forwards;
+        animation-delay: 0.7s;
+    }
+
+        .register-link a {
+            color: #3b82f6;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+            .register-link a:hover {
+                color: #1d4ed8;
+                text-decoration: underline;
+                text-decoration-thickness: 2px;
+                text-underline-offset: 4px;
+            }
+
+    @@keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(60px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes popIn {
+        0% {
+            opacity: 0;
+            transform: scale(0.85);
+        }
+
+        70% {
+            opacity: 0.9;
+            transform: scale(1.05);
+        }
+
+        100% {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    @@keyframes drift {
+        0% {
+            transform: translate(0, 0) scale(1);
+            opacity: 0.4;
+        }
+
+        50% {
+            transform: translate(20px, -20px) scale(1.3);
+            opacity: 0.7;
+        }
+
+        100% {
+            transform: translate(0, 0) scale(1);
+            opacity: 0.4;
+        }
+    }
+
+    /* Responsive adjustments */
+    @@media (max-width: 600px) {
+        .login-container {
+            padding: 20px;
+        }
+
+        .login-form-wrapper {
+            max-width: 100%;
+            margin: 16px;
+            padding: 28px;
+            border-radius: 12px;
+        }
+
+        .login-textfield {
+            margin-bottom: 20px;
+        }
+
+        .login-button {
+            padding: 12px;
+            font-size: 0.95rem;
+        }
+
+        .login-message {
+            padding: 10px 14px;
+            font-size: 0.9rem;
+        }
+
+        .register-link {
+            margin-top: 20px;
+        }
+
+        .login-particle {
+            opacity: 0.3; /* Lower opacity on mobile */
+        }
+    }
+</style>
+
+<div class="login-container">
+    <div class="login-particle"></div>
+    <div class="login-particle"></div>
+    <div class="login-particle"></div>
+    <div class="login-particle"></div>
+    <MudForm Class="login-form-wrapper">
+        <div class="login-header">
+            <MudText Typo="Typo.h4" Class="login-header-title">Welcome Back</MudText>
+            <MudText Typo="Typo.body2" Class="login-header-subtitle">Sign in to connect with the community</MudText>
+        </div>
+        <div class="login-form">
+            <MudTextField @bind-Value="_email"
+                          Label="Email"
+                          Variant="Variant.Outlined"
+                          Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Email"
+                          Placeholder="Enter your email"
+                          Class="login-textfield"
+                          FullWidth="true"
+                          style="--i: 1;" />
+            <MudTextField @bind-Value="_password"
+                          Label="Password"
+                          Variant="Variant.Outlined"
+                          InputType="InputType.Password"
+                          Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Lock"
+                          Placeholder="Enter your password"
+                          Class="login-textfield"
+                          FullWidth="true"
+                          style="--i: 2;" />
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       OnClick="OnLoginClick"
+                       FullWidth="true"
+                       Class="login-button">
+                Sign In
+            </MudButton>
+            @if (!string.IsNullOrEmpty(_message))
+            {
+                <MudText Class="@(_message.Contains("successful") ? "login-message success" : "login-message error")">@_message</MudText>
+            }
+            <div class="register-link">
+                <MudText Typo="Typo.body2">
+                    Don't have an account? <MudLink Href="/register">Sign Up</MudLink>
+                </MudText>
+            </div>
+        </div>
+    </MudForm>
+</div>
+
+@code {
+    private MudTheme _theme = new MudTheme
+    {
+        PaletteLight = new PaletteLight
+        {
+            Primary = "#3b82f6",
+            Secondary = "#60a5fa",
+            Background = "#f8fafc",
+            Surface = "#ffffff",
+            TextPrimary = "#1e3a8a",
+            TextSecondary = "#64748b"
+        },
+        PaletteDark = new PaletteDark
+        {
+            Primary = "#60a5fa",
+            Secondary = "#93c5fd",
+            Background = "#1e3a8a",
+            Surface = "#1e40af",
+            TextPrimary = "#f8fafc",
+            TextSecondary = "#cbd5e1"
+        }
+    };
+
+    private string _email;
+    private string _password;
+    private string _message;
+
+    private async Task OnLoginClick()
+    {
+        var token = await AuthService.LoginAsync(_email, _password);
+        if (token != null)
+        {
+            _message = "Login successful!";
+            await Task.Delay(1000);
+            Navigation.NavigateTo("/");
+        }
+        else
+        {
+            _message = "Invalid email or password";
+        }
+    }
+}

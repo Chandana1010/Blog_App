@@ -1,0 +1,104 @@
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\appsettings.Development.json
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\appsettings.json
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Blog_app_Backend.staticwebassets.endpoints.json
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Blog_app_Backend.exe
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Blog_app_Backend.deps.json
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Blog_app_Backend.runtimeconfig.json
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Blog_app_Backend.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Blog_app_Backend.pdb
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Markdig.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Microsoft.IdentityModel.Abstractions.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Microsoft.IdentityModel.JsonWebTokens.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Microsoft.IdentityModel.Logging.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Microsoft.IdentityModel.Protocols.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Microsoft.IdentityModel.Tokens.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Microsoft.IO.RecyclableMemoryStream.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Microsoft.OpenApi.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\MimeMapping.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Newtonsoft.Json.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Supabase.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Supabase.Core.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Supabase.Functions.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Supabase.Gotrue.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Supabase.Postgrest.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Supabase.Realtime.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Supabase.Storage.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Swashbuckle.AspNetCore.Swagger.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Swashbuckle.AspNetCore.SwaggerGen.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Swashbuckle.AspNetCore.SwaggerUI.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\System.IdentityModel.Tokens.Jwt.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\System.Reactive.dll
+D:\Project_VV\Blog_app_Backend\bin\Debug\net8.0\Websocket.Client.dll
+D:\Project_VV\Blog_app_Backend\obj\Debug\net8.0\Blog_app_Backend.csproj.AssemblyReference.cache
+D:\Project_VV\Blog_app_Backend\obj\Debug\net8.0\Blog_app_Backend.GeneratedMSBuildEditorConfig.editorconfig
+D:\Project_VV\Blog_app_Backend\obj\Debug\net8.0\Blog_app_Backend.AssemblyInfoInputs.cache
+D:\Project_VV\Blog_app_Backend\obj\Debug\net8.0\Blog_app_Backend.AssemblyInfo.cs
+D:\Project_VV\Blog_app_Backend\obj\Debug\net8.0\Blog_app_Backend.csproj.CoreCompileInputs.cache
+D:\Project_VV\Blog_app_Backend\obj\Debug\net8.0\Blog_app_Backend.MvcApplicationPartsAssemblyInfo.cs
+D:\Project_VV\Blog_app_Backend\obj\Debug\net8.0\Blog_app_Backend.MvcApplicationPartsAssemblyInfo.cache
+D:\Project_VV\Blog_app_Backend\obj\Debug\net8.0\scopedcss\bundle\Blog_app_Backend.styles.css
+D:\Project_VV\Blog_app_Backend\obj\Debug\net8.0\staticwebassets.build.json
+D:\Project_VV\Blog_app_Backend\obj\Debug\net8.0\staticwebassets.build.json.cache
+D:\Project_VV\Blog_app_Backend\obj\Debug\net8.0\staticwebassets.development.json
+D:\Project_VV\Blog_app_Backend\obj\Debug\net8.0\staticwebassets.build.endpoints.json
+D:\Project_VV\Blog_app_Backend\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
+D:\Project_VV\Blog_app_Backend\obj\Debug\net8.0\Blog_app.FF509FA6.Up2Date
+D:\Project_VV\Blog_app_Backend\obj\Debug\net8.0\Blog_app_Backend.dll
+D:\Project_VV\Blog_app_Backend\obj\Debug\net8.0\refint\Blog_app_Backend.dll
+D:\Project_VV\Blog_app_Backend\obj\Debug\net8.0\Blog_app_Backend.pdb
+D:\Project_VV\Blog_app_Backend\obj\Debug\net8.0\Blog_app_Backend.genruntimeconfig.cache
+D:\Project_VV\Blog_app_Backend\obj\Debug\net8.0\ref\Blog_app_Backend.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\appsettings.Development.json
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\appsettings.json
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Blog_app_Backend.staticwebassets.endpoints.json
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Blog_app_Backend.exe
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Blog_app_Backend.deps.json
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Blog_app_Backend.runtimeconfig.json
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Blog_app_Backend.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Blog_app_Backend.pdb
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Markdig.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Microsoft.IdentityModel.Abstractions.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Microsoft.IdentityModel.JsonWebTokens.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Microsoft.IdentityModel.Logging.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Microsoft.IdentityModel.Protocols.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Microsoft.IdentityModel.Tokens.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Microsoft.IO.RecyclableMemoryStream.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Microsoft.OpenApi.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\MimeMapping.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Newtonsoft.Json.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Supabase.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Supabase.Core.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Supabase.Functions.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Supabase.Gotrue.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Supabase.Postgrest.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Supabase.Realtime.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Supabase.Storage.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Swashbuckle.AspNetCore.Swagger.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Swashbuckle.AspNetCore.SwaggerGen.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Swashbuckle.AspNetCore.SwaggerUI.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\System.IdentityModel.Tokens.Jwt.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\System.Reactive.dll
+E:\project ww\new app\Blog_app_Backend\bin\Debug\net8.0\Websocket.Client.dll
+E:\project ww\new app\Blog_app_Backend\obj\Debug\net8.0\Blog_app_Backend.csproj.AssemblyReference.cache
+E:\project ww\new app\Blog_app_Backend\obj\Debug\net8.0\Blog_app_Backend.GeneratedMSBuildEditorConfig.editorconfig
+E:\project ww\new app\Blog_app_Backend\obj\Debug\net8.0\Blog_app_Backend.AssemblyInfoInputs.cache
+E:\project ww\new app\Blog_app_Backend\obj\Debug\net8.0\Blog_app_Backend.AssemblyInfo.cs
+E:\project ww\new app\Blog_app_Backend\obj\Debug\net8.0\Blog_app_Backend.csproj.CoreCompileInputs.cache
+E:\project ww\new app\Blog_app_Backend\obj\Debug\net8.0\Blog_app_Backend.MvcApplicationPartsAssemblyInfo.cs
+E:\project ww\new app\Blog_app_Backend\obj\Debug\net8.0\Blog_app_Backend.MvcApplicationPartsAssemblyInfo.cache
+E:\project ww\new app\Blog_app_Backend\obj\Debug\net8.0\scopedcss\bundle\Blog_app_Backend.styles.css
+E:\project ww\new app\Blog_app_Backend\obj\Debug\net8.0\staticwebassets.build.json
+E:\project ww\new app\Blog_app_Backend\obj\Debug\net8.0\staticwebassets.build.json.cache
+E:\project ww\new app\Blog_app_Backend\obj\Debug\net8.0\staticwebassets.development.json
+E:\project ww\new app\Blog_app_Backend\obj\Debug\net8.0\staticwebassets.build.endpoints.json
+E:\project ww\new app\Blog_app_Backend\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
+E:\project ww\new app\Blog_app_Backend\obj\Debug\net8.0\Blog_app.FF509FA6.Up2Date
+E:\project ww\new app\Blog_app_Backend\obj\Debug\net8.0\Blog_app_Backend.dll
+E:\project ww\new app\Blog_app_Backend\obj\Debug\net8.0\refint\Blog_app_Backend.dll
+E:\project ww\new app\Blog_app_Backend\obj\Debug\net8.0\Blog_app_Backend.pdb
+E:\project ww\new app\Blog_app_Backend\obj\Debug\net8.0\Blog_app_Backend.genruntimeconfig.cache
+E:\project ww\new app\Blog_app_Backend\obj\Debug\net8.0\ref\Blog_app_Backend.dll
